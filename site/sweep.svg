@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="416" height="256" viewBox="0 0 416 256" fill="none">
+  <defs>
+    <linearGradient id="beam" x1="0.13" y1=".4" x2=".66" y2=".93">
+      <stop stop-color="#e7e3ff" stop-opacity="0"/>
+      <stop offset=".7" stop-color="#ded8ff" stop-opacity=".22"/>
+      <stop offset="1" stop-color="white" stop-opacity=".64"/>
+    </linearGradient>
+    <radialGradient id="halo">
+      <stop stop-color="white"/><stop offset=".25" stop-color="#ede8ff" stop-opacity=".7"/>
+      <stop offset="1" stop-color="#dfd6ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="14" height="14" patternUnits="userSpaceOnUse">
+      <circle cx="7" cy="7" r=".85" fill="#fff" opacity=".24"/>
+    </pattern>
+    <g id="ping">
+      <circle r="15" fill="url(#halo)" opacity=".7"/>
+      <circle r="9" fill="white" opacity=".17"/>
+      <circle r="4" fill="white"/>
+    </g>
+  </defs>
+  <rect width="416" height="256" fill="url(#dots)"/>
+  <g transform="translate(254 129)">
+    <g stroke="#fff">
+      <circle r="187" opacity=".12"/><circle r="154" opacity=".2"/>
+      <circle r="119" opacity=".32"/><circle r="85" opacity=".48"/>
+      <circle r="51" opacity=".52"/><circle r="22" opacity=".5"/>
+      <circle r="103" opacity=".56" stroke-width="4" stroke-dasharray="1 6.2"/>
+      <path d="M-225 0H180M0 -130V130M-132 -132 132 132M-132 132 132 -132" opacity=".23"/>
+    </g>
+    <path d="M0 0-23 -152A154 154 0 0 1 129 -84Z" fill="url(#beam)"/>
+    <path d="M0 0 129 -84" stroke="white" stroke-width="2"/>
+    <use href="#ping" x="0" y="0"/><use href="#ping" x="-68" y="-51"/>
+    <use href="#ping" x="87" y="-57"/><use href="#ping" x="39" y="82"/>
+    <circle cx="-95" cy="72" r="3" fill="white" opacity=".8"/>
+    <circle cx="114" cy="34" r="3" fill="white"/>
+    <circle cx="-148" cy="-43" r="2.4" fill="white" opacity=".8"/>
+  </g>
+</svg>

@@ -92,6 +92,9 @@ def forecast(rows, now):
         a, b = stats["activeDays"], stats["days"]
         note = f"Trong {b} ngày trọn vẹn gần đây, có {a} ngày ghi nhận reset hoàn tất."
         label = "Tần suất reset theo ngày"
+    if not b:
+        note = ("Chưa có thông báo nào được theo dõi đủ 24 giờ." if active else
+                "Chưa có dữ liệu của một ngày trọn vẹn.")
     value = percentage(stats, active)
     rate = f"{value}%" if value is not None else "Chưa đủ mẫu"
     return title, basis, label, rate, note
@@ -120,33 +123,35 @@ def compose(history, alerts, now, match, *, probability_only=False):
         if row.get("quoteVi"):
             plain.append("Diễn giải tiếng Việt: " + row["quoteVi"])
         plain.extend(["Trích dẫn gốc: " + row["quote"], post.url])
-        translated = f'<p style="color:#ebf5ff">{escape(row["quoteVi"])}</p>' if row.get("quoteVi") else ""
-        blocks.append(f"""<div style="border-top:1px solid #284058;padding:16px 0">
-        <div style="color:#a9bfd6;font-size:13px">{escape(source)}</div>
-        {translated}<p style="margin:6px 0;color:#bed1e5">Trích dẫn gốc: {escape(row['quote'])}</p>
-        <a href="{escape(post.url)}" style="color:#63e8ff">Xem bài đăng gốc ↗</a></div>""")
+        translated = f'<p style="color:#191d34">{escape(row["quoteVi"])}</p>' if row.get("quoteVi") else ""
+        blocks.append(f"""<div style="border-top:1px solid #e4e6ef;padding:16px 0">
+        <div style="color:#555e77;font-size:13px">{escape(source)}</div>
+        {translated}<p style="margin:6px 0;color:#555e77">Trích dẫn gốc: {escape(row['quote'])}</p>
+        <a href="{escape(post.url)}" style="color:#5638ca">Xem bài đăng gốc</a></div>""")
     if probability_only:
         evidence = "Thống kê dựa trên bản tin reset Codex từ Retro AI Tracker. Nhiều lần reset trong cùng ngày chỉ tính một ngày; không tính lượt reset có thể tích lũy hoặc đổi riêng."
         plain.append(evidence)
-        blocks.append(f'<p style="color:#bed1e5">{evidence}</p>')
+        blocks.append(f'<p style="color:#555e77">{evidence}</p>')
     plain.append(SITE)
-    html = f"""<!doctype html><html lang="vi"><meta charset="utf-8">
-    <body style="margin:0;background:#070e1b">
-    <table role="presentation" width="100%" bgcolor="#070e1b" cellpadding="0" cellspacing="0">
+    html = f"""<!doctype html><html lang="vi"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{escape(subject)}</title></head>
+    <body style="margin:0;background:#f6f7fc">
+    <table role="presentation" width="100%" bgcolor="#f6f7fc" cellpadding="0" cellspacing="0">
     <tr><td align="center" style="padding:24px 12px">
-    <div style="max-width:600px;text-align:left;font:15px/1.65 Arial,'Segoe UI',sans-serif;color:#ebf5ff">
-    <div style="color:#63e8ff;font-size:21px;font-weight:bold">◎ Reset Radar</div>
-    <div style="color:#9dafc7;font-size:13px;margin:2px 0 18px">Theo dõi hạn mức GPT · {stamp} (UTC+7)</div>
-    <div style="background:#0b2036;border:1px solid #25516e;border-radius:15px;padding:22px">
-    <div style="color:#63e8ff;font-size:13px">Thông tin reset · Giờ Việt Nam (UTC+7)</div>
-    <h1 style="font-size:23px;line-height:1.4;margin:6px 0 10px;color:#ebf5ff">{escape(title)}</h1>
-    <div style="color:#bed1e5">{escape(basis)}</div>
-    <div style="border-top:1px solid #25516e;margin-top:18px;padding-top:16px">{label}</div>
-    <b style="font-size:46px;color:#92f3ff;line-height:1.35">{rate}</b>
-    <div style="color:#bed1e5">{note}</div></div>
-    <div style="background:#0e192b;border:1px solid #21364e;border-radius:15px;padding:20px 22px 4px;margin:14px 0">
-    <h2 style="font-size:17px;margin:0 0 12px;color:#ebf5ff">Nguồn kiểm chứng</h2>{''.join(blocks)}</div>
-    <a href="{escape(SITE)}" style="display:inline-block;background:#63e8ff;color:#061829;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Xem xu hướng và lịch reset ↗</a>
-    <p style="color:#9dafc7;font-size:13px">{caveat}</p>
+    <div style="max-width:600px;text-align:left;font:15px/1.6 'Segoe UI',Arial,sans-serif;color:#191d34;overflow-wrap:anywhere">
+    <div style="color:#5638ca;font-size:22px;font-weight:bold">◎ Reset Radar</div>
+    <div style="color:#555e77;font-size:13px;margin:2px 0 16px">Theo dõi hạn mức GPT · {stamp} (UTC+7)</div>
+    <div style="background:#5338c9;border-radius:18px;padding:20px;color:#fff">
+    <div style="color:#efecff;font-size:13px">Tình trạng reset · Giờ Việt Nam</div>
+    <h1 style="font-size:22px;line-height:1.4;margin:8px 0">{escape(title)}</h1>
+    <div>{escape(basis)}</div>
+    <div style="border-top:1px solid #907fe0;margin-top:18px;padding-top:16px">{label}</div>
+    <b style="display:block;font-size:36px;line-height:1.4;margin:4px 0">{rate}</b>
+    <div style="font-size:14px">{note}</div></div>
+    <div style="background:#fff;border:1px solid #e4e6ef;border-radius:18px;padding:18px 20px 4px;margin:16px 0">
+    <h2 style="font-size:18px;margin:0 0 12px">Nguồn kiểm chứng</h2>{''.join(blocks)}</div>
+    <a href="{escape(SITE)}" style="display:inline-block;background:#6042d6;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Xem xu hướng và lịch reset</a>
+    <p style="color:#555e77;font-size:13px;margin:16px 0">{caveat}</p>
     </div></td></tr></table></body></html>"""
     return subject, "\n\n".join(plain), html
