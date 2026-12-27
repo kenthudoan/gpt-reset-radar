@@ -20,10 +20,10 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 UTC = timezone.utc
-ARCHIVE = "Retro AI Tracker"
+from localization import ARCHIVE, NEWS, SOURCE_SEPARATOR, PLAN, DONE, CLUE
 FEEDS = {
     ARCHIVE: "https://retroaitracker.com/resets/rss.xml",
-    "Tin tức OpenAI": "https://openai.com/news/rss.xml",
+    NEWS: "https://openai.com/news/rss.xml",
     "Thông báo nhà phát triển": "https://community.openai.com/c/announcements/6.rss",
     "Cập nhật ChatGPT / Codex": "https://developers.openai.com/codex/changelog/rss.xml",
     "Trạng thái OpenAI": "https://status.openai.com/history.atom",
@@ -78,7 +78,7 @@ def parse_feed(source, data, since):
             names = os.getenv("X_ACCOUNTS") or ACCOUNTS
             if name.lower() not in {n.strip().lower() for n in names.split(",")}:
                 continue
-            yield Post(f"{ARCHIVE} dẫn lại @{name}", f"https://x.com/{name}/status/{tweet_id}", date, text)
+            yield Post(f"{ARCHIVE}{SOURCE_SEPARATOR}@{name}", f"https://x.com/{name}/status/{tweet_id}", date, text)
         else:
             yield Post(source, item.link, date, text)
     if not dated:
@@ -110,23 +110,23 @@ def match(post):
         if "Banked reset:" in summary:
             return None
         if archive_plan(summary):
-            return "plan", summary[:1050], summary.lower()
+            return PLAN, summary[:1050], summary.lower()
     for m in re.finditer(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?", body):
         line = " ".join(m.group().lower().replace("’", "'").split())
         short_plan = (post.source.startswith(("X @", ARCHIVE)) and
                       re.search(r"\breset (?:lands|landing|will land) (?:before|by|at|today|tomorrow|tonight)\b", line))
         if short_plan and not EXCLUDE.search(line):
-            return "plan", " ".join(body.split())[:1050], line
+            return PLAN, " ".join(body.split())[:1050], line
         if EXCLUDE.search(line) or not re.search(RESET, line) or not SIGNAL.search(line):
             continue
         if not (re.search(LIMIT, line) or re.search(r"\b(?:full|global|codex) reset\b|\breset (?:for )?(?:everyone|everybody|all users)\b", line)):
             continue
         if re.search(r"\b(?:will|going to|scheduled|planning|plan to|tomorrow|tonight|reset at|we'll|about to)\b", line):
-            kind = "plan"
+            kind = PLAN
         elif re.search(r"\b(?:we(?:'ve| have)? (?:just )?reset|have been reset|has been reset|were reset|was reset)\b", line):
-            kind = "done"
+            kind = DONE
         else:
-            kind = "clue"
+            kind = CLUE
         # Preserve the stated time and adjacent context, including relative dates.
         snippet = " ".join(body.split())
         pivot = " ".join(m.group().split())[:60]
@@ -165,7 +165,7 @@ def digest(posts, seen, now, history=None, *, manual=False):
     # Recover announcements sent before the threshold was introduced.
     for post in history:
         result = match(post)
-        if not result or result[0] == "done":
+        if not result or result[0] == DONE:
             continue
         if message_key(post, result[2]) not in seen:
             continue
@@ -186,7 +186,7 @@ def digest(posts, seen, now, history=None, *, manual=False):
         if not manual:
             if key in seen:
                 continue
-            if kind == "done":
+            if kind == DONE:
                 if previous_alert and post.date == boundary:
                     continue
             elif already_sent or (boundary and post.date < boundary):

@@ -7,8 +7,8 @@ from zoneinfo import ZoneInfo
 UTC = timezone.utc
 DAY = timedelta(days=1)
 HISTORY = "https://status.openai.com/history"
-STATUS = "Lịch sử sự cố OpenAI"
-NEWS = "Tin tức OpenAI"
+from localization import STATUS, NEWS
+
 
 
 def parse_time(value):

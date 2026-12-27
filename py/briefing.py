@@ -7,7 +7,7 @@ from zoneinfo import ZoneInfo
 
 from dashboard import analyze, collect_rows
 
-from localization import VIETNAM, DATE_TIME_FORMAT
+from localization import VIETNAM, DATE_TIME_FORMAT, SOURCE_SEPARATOR
 SITE = os.getenv("RADAR_SITE_URL") or "https://kenthudoan.github.io/gpt-reset-radar/"
 
 
@@ -76,7 +76,7 @@ def forecast(rows, now):
                 title = phase + " dự kiến " + {"by": "chậm nhất lúc ", "before": "trước ", "at": "lúc "}[timing[1]] + timing[0].strftime(DATE_TIME_FORMAT)
             else:
                 title = "Đã có thông báo; xem bài đăng gốc để biết thời điểm cụ thể"
-            by = latest["source"].split("dẫn lại ")[-1]
+            by = latest["source"].split(SOURCE_SEPARATOR)[-1]
             if second and latest["done"]:
                 basis = by + " cho biết đợt 1 cơ bản đã hoàn tất và thông báo đợt 2."
             else:

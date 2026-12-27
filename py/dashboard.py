@@ -5,7 +5,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from events import analyze_events
-from localization import VIETNAM
+from localization import VIETNAM, ARCHIVE, PLAN, DONE
 
 DAY = timedelta(days=1)
 QUOTE_TRANSLATIONS = json.loads(Path(__file__).with_name('quotes_vi.json').read_text('utf-8'))
@@ -21,7 +21,7 @@ def archive_plan(body):
 def record(post, match):
     if not post.url.startswith("https://"):
         return
-    archive = post.source.startswith("Retro AI Tracker")
+    archive = post.source.startswith(ARCHIVE)
     result = match(post)
     if archive:
         body = post.text.split("\n", 1)[-1].strip()
@@ -32,8 +32,8 @@ def record(post, match):
             return
     elif result:
         excerpt = result[1]
-        done = result[0] == "done"
-        plan = result[0] == "plan"
+        done = result[0] == DONE
+        plan = result[0] == PLAN
     else:
         return
     quote = " ".join(excerpt.split())
