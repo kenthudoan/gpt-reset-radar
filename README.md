@@ -2,7 +2,7 @@
 
 [Tiếng Việt](https://kenthudoan.github.io/gpt-reset-radar/?lang=vi) · [English](https://kenthudoan.github.io/gpt-reset-radar/?lang=en) · [GitHub Actions](https://github.com/kenthudoan/gpt-reset-radar/actions/workflows/monitor.yml) · [Dự án gốc Visuals-AI](https://github.com/Visuals-AI/gpt-reset-radar)
 
-Reset Radar tổng hợp thông báo công khai về việc đặt lại hạn mức ChatGPT và Codex mỗi 3 giờ. Bạn có thể xem thời điểm dự kiến, tra cứu lịch sử và theo dõi tỷ lệ đặt lại hạn mức sau các sự kiện.
+Reset Radar tổng hợp thông báo công khai về việc đặt lại hạn mức ChatGPT và Codex mỗi 30 phút. Bạn có thể xem thời điểm dự kiến, tra cứu lịch sử và theo dõi tỷ lệ đặt lại hạn mức sau các sự kiện.
 
 **Hệ thống chỉ theo dõi thông tin công khai.** Bạn không cần cung cấp tài khoản, khóa API hay mật khẩu. Reset Radar không đọc mức sử dụng cá nhân, thay đổi hạn mức hoặc đổi các lượt đặt lại đã tích lũy.
 
@@ -14,7 +14,7 @@ Reset Radar tổng hợp thông báo công khai về việc đặt lại hạn m
 - Bản tiếng Anh hiển thị trích dẫn gốc. Bản tiếng Việt chỉ thêm phần diễn giải khi trích dẫn khớp với bản dịch đã đối chiếu. Tin chưa có bản dịch được ghi rõ là trích dẫn gốc bằng tiếng Anh.
 - Ngôn ngữ email được cấu hình riêng bằng `RADAR_MAIL_LANG`. Nhật ký vận hành dùng tiếng Việt.
 - Mốc dự kiến chỉ được tự động quy đổi khi bài đăng có thời điểm tương đối, giờ và múi giờ rõ ràng (PT, PST, PDT hoặc UTC). Thời hạn được trích xuất trước khi rút gọn nội dung hiển thị.
-- Bảng theo dõi đánh dấu dữ liệu có thể cũ sau 6 giờ và không trình bày thời hạn đã qua như một dự báo mới.
+- Bảng theo dõi đánh dấu dữ liệu có thể cũ sau 90 phút và không trình bày thời hạn đã qua như một dự báo mới.
 
 ## Sử dụng bảng theo dõi
 
@@ -22,6 +22,16 @@ Reset Radar tổng hợp thông báo công khai về việc đặt lại hạn m
 - Trong **Xu hướng**, chọn khoảng thời gian rồi di chuột, kéo hoặc dùng phím mũi tên trên biểu đồ để xem từng mốc. Mỗi giá trị luôn tính trên 7 ngày.
 - Trong **Lịch đặt lại**, chọn ngày có tin rồi nhấn liên kết dưới lịch để xem kết quả. Chọn lại ngày đó hoặc nhấn **Bỏ lọc ngày** để trở về danh sách. Viền tím đánh dấu hôm nay theo giờ Việt Nam.
 - Chọn một nhóm sự kiện để xem mốc thời gian, tiêu đề và nguồn dẫn. Các bản dịch trong `site/events-vi.js` chỉ áp dụng khi tiêu đề khớp hoàn toàn. Tiêu đề chưa có bản dịch được ghi rõ là bản gốc.
+
+## Cập nhật và nhận thông báo
+
+GitHub Actions thu thập dữ liệu vào phút **17 và 47 mỗi giờ**. Khi trang đang mở qua HTTP hoặc HTTPS, trình duyệt tự kiểm tra bản công bố mới mỗi **5 phút**. Đồng hồ bên cạnh lịch thu thập là thời gian dự kiến. Liên kết ở đó mở lần chạy tạo ra dữ liệu đang xem, nếu có. Trình duyệt có thể tạm dừng bộ đếm ở thẻ nền và kiểm tra bù khi quay lại.
+
+- Chọn **chuông** để xem lịch sử, mở nguồn tin, đánh dấu từng thông báo đã đọc hoặc chọn **Đọc tất cả**. Lần đầu mở trang chỉ nạp lịch sử của 72 giờ gần nhất. Các lần sau, dấu đỏ cho biết số tin chưa đọc.
+- **Thông báo trình duyệt** và **Âm thanh cảnh báo** mặc định tắt. Chỉ cấp quyền khi bạn muốn nhận thông báo trên thiết bị. Dùng **Thử thông báo** để kiểm tra cài đặt hiện tại. Một số trình duyệt cần bạn tương tác với trang trước khi phát âm thanh.
+- Trang ghi nhận tin mới về kế hoạch, xác nhận hoàn tất và mức tần suất theo ngày đạt ngưỡng. Bản tin vừa xác nhận vừa thông báo đợt mới chỉ có một mục. Mỗi lần tải dữ liệu mới phát tối đa một cảnh báo. Các thẻ cùng trang chia sẻ trạng thái khi trình duyệt cho phép lưu trữ và dùng Web Locks để tránh phát đồng thời khi được hỗ trợ.
+- Trình duyệt lưu tối đa 50 mục lịch sử, các tùy chọn và danh sách mã tin để chống trùng trong 72 giờ. Khi chặn lưu trữ, mỗi thẻ giữ dữ liệu riêng trong bộ nhớ. Khi đóng trang, thông báo trên trình duyệt ngừng hoạt động. Email tự động vẫn có thể gửi theo lịch nếu chủ dự án đã cấu hình SMTP.
+- Nếu gặp lỗi mạng hoặc nhận được dữ liệu sai định dạng hay cũ hơn, trang tiếp tục hiển thị bản hợp lệ gần nhất. Nút tải lại kiểm tra ngay và giữ bộ lọc, tháng, khoảng biểu đồ cùng số bản tin đang xem.
 
 ## Đọc số liệu đúng cách
 
@@ -50,7 +60,7 @@ Dữ liệu về các đợt đặt lại hạn mức chủ yếu từ [Retro AI
 
 Chỉ thư mục `site/` được xuất bản. Không đặt mã truy cập, mật khẩu hoặc thông tin riêng tư ở đó. Phần ủng hộ dùng mã VietQR tĩnh cho tài khoản Techcombank **397983** của bản Việt Nam. Người ủng hộ tự nhập số tiền. Nếu tạo bản sao, hãy thay đồng thời thông tin trong `site/index.html` và mã `site/vietqr.png`, rồi quét để kiểm tra người nhận.
 
-Lịch tự động theo giờ Việt Nam: **00:17, 03:17, 06:17, 09:17, 12:17, 15:17, 18:17, 21:17**. GitHub Actions có thể chạy trễ. Push vào `master` cập nhật trang nhưng không gửi email.
+Lịch tự động dùng biểu thức `17,47 * * * *` với 48 lượt dự kiến mỗi ngày. GitHub Actions có thể chạy trễ. Push vào `master` cập nhật trang nhưng không gửi email.
 
 | Chế độ chạy | Công dụng |
 | --- | --- |
@@ -74,7 +84,9 @@ Vào **Settings → Secrets and variables → Actions → Secrets**. Không đư
 
 Cần đủ bốn giá trị đầu để gửi email. Nếu hộp thư 126 không khớp SMTP_HOST, công cụ dùng máy chủ TLS 126 như thiết kế gốc. Với Gmail, sử dụng mật khẩu ứng dụng nếu tài khoản hỗ trợ; không dùng mật khẩu ChatGPT.
 
-Các biến tùy chọn trong **Variables**:
+Sau khi thiết lập, hãy mở **Actions → Theo dõi reset GPT → Run workflow** trên nhánh `master`, chọn `test-mail` và kiểm tra hộp thư nhận. Thư thử không thay đổi lịch sử chống gửi trùng. Phần tóm tắt lần chạy chỉ liệt kê tên biến còn thiếu. Nếu chưa cấu hình cả bốn biến, lịch tự động vẫn xuất bản trang. Nếu chỉ điền một phần, hãy bổ sung các biến còn thiếu để tác vụ gửi thư hoạt động.
+
+Bạn có thể đặt thêm các biến trong **Variables**.
 
 - `X_ACCOUNTS`: danh sách tên tài khoản công khai, phân tách dấu phẩy, không kèm @. Mặc định OpenAI, OpenAIDevs, ChatGPTapp, sama, thsottiaux.
 - `RADAR_SITE_URL` là đường dẫn bảng theo dõi trong email. Hệ thống tự thêm tham số ngôn ngữ vào đường dẫn.
@@ -107,9 +119,10 @@ Kiểm thử trình duyệt và giải mã VietQR là bước tùy chọn, chạ
 python -m pip install playwright pillow zxing-cpp
 python -m playwright install chromium
 python tests/ui.py --browser chromium
+python tests/notifications.py
 ```
 
-Có thể thay `chromium` bằng `firefox` hoặc `webkit` trong hai lệnh cuối. Nếu thay tài khoản nhận ủng hộ, cập nhật cả dữ liệu đối chiếu trong `tests/ui.py`.
+Có thể thay `chromium` bằng `firefox` hoặc `webkit` khi chạy `tests/ui.py`. Bài thử thông báo dùng Chromium với dữ liệu cục bộ, đồng hồ mô phỏng và quyền thông báo giả lập. Nếu thay tài khoản nhận ủng hộ, cập nhật cả dữ liệu đối chiếu trong `tests/ui.py`.
 
 Mở http://127.0.0.1:8000/. Để xem trước email, chạy `python -X utf8 py/monitor.py`; các chế độ `--send`, `--briefing`, `--test-mail` cần biến môi trường SMTP. Chương trình không tự đọc .env. Trạng thái gửi cục bộ ở `.state/sent.json`.
 
@@ -119,6 +132,7 @@ Mở http://127.0.0.1:8000/. Để xem trước email, chạy `python -X utf8 py
 | `py/dashboard.py` | Tạo snapshot, tính tỷ lệ theo ngày/24 giờ, giữ dữ liệu nguồn. |
 | `py/events.py` | Thống kê sự cố, ngày lễ và phát hành mô hình. |
 | `py/briefing.py`, `py/mail_i18n.py` | Dự báo, nội dung email HTML và văn bản thuần bằng tiếng Việt và tiếng Anh. |
+| `site/updates.js`, `site/sync.js`, `site/alerts.js` | Kiểm tra bản cập nhật, hiển thị lịch thu thập và quản lý thông báo trên thiết bị. |
 | `site/i18n.js`, `site/locales/` | Chuyển ngôn ngữ, định dạng số và ngày giờ, nội dung giao diện. Kiểm thử đối chiếu khóa và biến trong hai bộ bản dịch. |
 | `py/localization.py`, `py/quotes_vi.json` | Múi giờ, định dạng và diễn giải tiếng Việt được đối chiếu với trích dẫn. |
 | `py/test_*.py`, `tests/dashboard.test.cjs` | Kiểm thử Python và các chức năng chính của bảng theo dõi khi ngoại tuyến. |

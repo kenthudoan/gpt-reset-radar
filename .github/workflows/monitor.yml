@@ -4,7 +4,7 @@ on:
   push:
     branches: [master]
   schedule:
-    - cron: '17 2-23/3 * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -62,13 +62,27 @@ jobs:
           RADAR_MAIL_LANG: ${{ vars.RADAR_MAIL_LANG }}
           RADAR_SITE_URL: ${{ vars.RADAR_SITE_URL }}
         run: |
+          missing=()
+          for key in SMTP_HOST SMTP_USER SMTP_PASSWORD MAIL_TO; do
+            [[ -n "${!key//[[:space:]]/}" ]] || missing+=("$key")
+          done
+          if (( ${#missing[@]} )); then
+            echo "Chưa bật email. Thiếu cấu hình ${missing[*]}." | tee -a "$GITHUB_STEP_SUMMARY"
+            if [[ "$MODE" == test-mail || "$MODE" == briefing ]]; then
+              echo "::error::Chưa thể gửi thư. Kiểm tra cấu hình trong Actions Secrets."
+              exit 1
+            fi
+          fi
           case "$MODE" in
             preview) python py/monitor.py ;;
             briefing) python py/monitor.py --briefing ;;
             test-mail) python py/monitor.py --test-mail ;;
             send)
               rm -f site/data.js
-              if [[ -z "$SMTP_HOST$SMTP_USER$MAIL_TO$SMTP_PASSWORD" || "$GITHUB_EVENT_NAME" == push ]]; then
+              if [[ "$GITHUB_EVENT_NAME" == push ]]; then
+                echo "Cập nhật trang sau khi đẩy mã. Không gửi email." >> "$GITHUB_STEP_SUMMARY"
+                python py/monitor.py --site
+              elif (( ${#missing[@]} == 4 )); then
                 python py/monitor.py --site
               else
                 python py/monitor.py --site --send

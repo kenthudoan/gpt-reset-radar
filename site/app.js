@@ -1,5 +1,9 @@
 const $ = (id) => document.getElementById(id);
 const paths = {
+  bell: 'M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 20q2 3 4 0',
+  clock: 'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 6v6l4 2',
+  sound: 'M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6M19 6q6 6 0 12',
+  check: 'M5 12l4 4L19 6',
   grid: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z',
   chart: 'M3 3v18h18M6 15l5-6 4 3 6-7',
   calendar:
@@ -95,11 +99,12 @@ function sourceName(value) {
 
 const ratio = (a, b) => Math.round((100 * a) / b);
 
+const staleAfter = 90 * 60000;
 function overview(snapshot) {
   const { rows, stats: s, sources, updated } = snapshot;
   const latest = rows.find((r) => r.done || r.plan);
   const active = snapshot.activePlan ?? (latest?.plan && Date.parse(updated) - Date.parse(latest.time) < day);
-  const stale = Date.now() - Date.parse(updated) > 6 * 3600000;
+  const stale = Date.now() - Date.parse(updated) >= staleAfter;
   const partial = Object.values(sources).includes(false);
   $('health').textContent = t(stale ? 'stale' : partial ? 'partial' : 'fresh');
   $('status').classList.toggle('warn', stale || partial);
@@ -165,6 +170,16 @@ function renderResetHistory({ rows, updated }) {
   const dates = new Set(archive.filter((row) => row.done).map((row) => dayOf(row.time)));
   const end = dayOf(updated);
   const start = Math.max(end - 89, Math.min(...archive.map((row) => dayOf(row.time))) + 6);
+  const picker = $('period');
+  const slider = $('cursor');
+  const selectedPeriod = Number(picker.value);
+  const position = Number(slider.value);
+  const followLatest = !picker.children.length || position === Number(slider.max);
+  const fullRange = !picker.children.length || selectedPeriod === Number(picker.children[0].value);
+  picker.replaceChildren();
+  $('periodPicker').hidden = end <= start;
+  $('noHistory').hidden = end > start;
+  $('history').closest('.plot').hidden = end <= start;
   if (end <= start) return;
   const label = (d) => dayLabel(new Date(d * day).toISOString().slice(0, 10), true);
   const history = Array.from({ length: end - start + 1 }, (_, i) => {
@@ -173,16 +188,11 @@ function renderResetHistory({ rows, updated }) {
     return count;
   });
 
-  const picker = $('period');
   const periods = [history.length, ...[60, 30].filter((n) => n < history.length)];
   for (const days of periods) add(picker, 'option', t('days', { count: days })).value = days;
-  picker.value = history.length;
+  picker.value = !fullRange && periods.includes(selectedPeriod) ? selectedPeriod : history.length;
   picker.disabled = picker.children.length === 1;
-  $('periodPicker').hidden = false;
-  $('noHistory').hidden = true;
-  $('history').closest('.plot').hidden = false;
-  const slider = $('cursor');
-  function draw(position) {
+  function draw(index) {
     const series = history.slice(-Number(picker.value));
     const last = series.length - 1;
     const max = Math.max(2, ...series);
@@ -206,7 +216,7 @@ function renderResetHistory({ rows, updated }) {
       add($('dates'), 'span', label(end - last + pos)).style.left = (pos / last) * 100 + '%';
     }
     slider.max = last;
-    slider.value = position ?? last;
+    slider.value = Math.min(index ?? last, last);
     slider.oninput = () => {
       const i = Number(slider.value);
       $('marker').style.left = (100 * i) / last + '%';
@@ -224,11 +234,7 @@ function renderResetHistory({ rows, updated }) {
     slider.oninput();
   }
   picker.onchange = () => draw();
-  draw();
-  i18n.onChange(() => {
-    periods.forEach((count, i) => (picker.children[i].textContent = t('days', { count })));
-    draw(slider.value);
-  });
+  draw(followLatest ? undefined : position);
 }
 
 const expandedQuotes = new Set();
@@ -394,10 +400,13 @@ function timeline({ rows, updated }) {
       }),
   );
   render();
-  i18n.onChange(() => {
+  return (next) => {
+    if (!selected && month === date(updated).slice(0, 7)) month = date(next.updated).slice(0, 7);
+    ({ rows, updated } = next);
+    $('total').textContent = rows.length;
     calendar();
     feed();
-  });
+  };
 }
 
 const categories = ['outages', 'holidays', 'releases'];
@@ -465,39 +474,50 @@ function renderEvents(eventData) {
   }
 }
 
-const snapshot = window.snapshot;
-$('loading').hidden = true;
-if (
-  !snapshot ||
-  !Array.isArray(snapshot.rows) ||
-  !snapshot.stats ||
-  !snapshot.sources ||
-  !Number.isFinite(Date.parse(snapshot.updated)) ||
-  snapshot.rows.some(
-    (row) =>
-      !row ||
-      !Number.isFinite(Date.parse(row.time)) ||
-      (row.deadline && !Number.isFinite(Date.parse(row.deadline))),
-  )
-) {
-  function unavailable() {
+// Background requests are parsed as JSON, never evaluated as JavaScript.
+function validSnapshot(data) {
+  const validTime = (v) => typeof v === 'string' && Number.isFinite(Date.parse(v));
+  const https = (v) => typeof v === 'string' && /^https:\/\//i.test(v);
+  const counts = (v, names) => names.every((key) => Number.isSafeInteger(v?.[key]) && v[key] >= 0);
+  return validTime(data?.updated) && data.sources && typeof data.sources === 'object' && !Array.isArray(data.sources) &&
+    Object.values(data.sources).every((value) => value == null || typeof value === 'boolean') &&
+    (data.rateRound == null || data.rateRound === 'initial' || validTime(data.rateRound)) &&
+    counts(data.stats, ['plans', 'hits', 'days', 'activeDays']) &&
+    (data.probability == null || (Number.isFinite(data.probability) && data.probability >= 0 && data.probability <= 100)) &&
+    Array.isArray(data.rows) && data.rows.every((row) =>
+      validTime(row?.time) && (!row.deadline || validTime(row.deadline)) && https(row.url) &&
+      typeof row.source === 'string' && typeof row.quote === 'string' &&
+      typeof row.plan === 'boolean' && typeof row.done === 'boolean') &&
+    categories.every((key) => {
+      const group = data.events?.[key];
+      return group == null || (counts(group, ['hits', 'total']) && Array.isArray(group.items) &&
+        group.items.every((item) => validTime(item?.time) && typeof item.name === 'string' &&
+          (!item.url || https(item.url)) && (!item.reset || (validTime(item.reset) && https(item.link)))));
+    });
+}
+
+let snapshot;
+let updateTimeline;
+function showSnapshot(data) {
+  snapshot = window.snapshot = data;
+  const failed = !data;
+  $('loading').hidden = true;
+  $('dashboard').hidden = failed;
+  $('unavailable').hidden = !failed;
+  $('sources').disabled = $('explain').disabled = failed;
+  document.querySelectorAll('nav a[href^="#"]:not([href="#tong-quan"])').forEach((a) => (a.hidden = failed));
+  if (failed) {
     $('updated').textContent = t('failedLoad');
     $('health').textContent = t('unavailableStatus');
+    $('status').classList.add('warn');
+    return;
   }
-  unavailable();
-  i18n.onChange(unavailable);
-  $('status').classList.add('warn');
-  $('unavailable').hidden = false;
-  $('sources').disabled = $('explain').disabled = true;
-  document.querySelectorAll('nav a[href^="#"]:not([href="#tong-quan"])').forEach((a) => (a.hidden = true));
-} else {
-  overview(snapshot);
-  timeline(snapshot);
-  renderResetHistory(snapshot);
-  renderEvents(snapshot.events);
-  i18n.onChange(() => {
-    overview(snapshot);
-    renderEvents(snapshot.events);
-  });
-  $('dashboard').hidden = false;
+  overview(data);
+  if (updateTimeline) updateTimeline(data);
+  else updateTimeline = timeline(data);
+  renderResetHistory(data);
+  renderEvents(data.events);
 }
+
+showSnapshot(validSnapshot(window.snapshot) ? window.snapshot : null);
+i18n.onChange(() => showSnapshot(snapshot));
