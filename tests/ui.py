@@ -33,7 +33,18 @@ def check_page(browser, url, width, height):
                             timezone_id="Asia/Ho_Chi_Minh", reduced_motion="reduce")
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
+    page.goto(url + "?ref=test")
+    english = page.locator('[data-language="en"]')
+    vietnamese = page.locator('[data-language="vi"]')
+    expect(vietnamese).to_have_attribute("aria-pressed", "true")
+    english.click()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
+    expect(english).to_have_attribute("aria-pressed", "true")
+    expect(page.locator("h1")).to_have_text("GPT usage limits")
+    expect(page.locator("#refresh")).to_have_accessible_name("Reload data")
+    assert "ref=test" in page.url and "lang=en" in page.url
     page.goto(url)
+    expect(page.locator("html")).to_have_attribute("lang", "en")
     expect(page.locator("#dashboard")).to_be_visible()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     if width <= 900:
@@ -44,6 +55,7 @@ def check_page(browser, url, width, height):
 
     page.click(".mobile-bar .support" if width <= 900 else "#support")
     expect(page.locator("#account")).to_have_text("397983")
+    expect(page.locator("#copy")).to_have_text("Copy account number")
     check_qr(page.locator("#qr").screenshot())
     page.keyboard.press("Escape")
     expect(page.locator("#donate")).not_to_be_visible()
@@ -56,10 +68,16 @@ def check_page(browser, url, width, height):
     if day.count():
         day.click()
         expect(day).to_have_attribute("aria-pressed", "true")
+        vietnamese.click()
+        expect(page.locator("#days button[aria-pressed=true]")).to_have_count(1)
+        assert "#lich" in page.url
+        expect(page.locator("#matches")).to_contain_text("bản tin")
         page.click("#matches")
         expect(page.locator("#ban-tin")).to_be_in_viewport()
         page.click("#clear")
     page.click('[data-filter="done"]')
+    english.click()
+    expect(page.locator('[data-filter="done"]')).to_have_attribute("aria-pressed", "true")
     page.click('[data-filter="all"]')
     if page.is_visible("#more"):
         before = page.locator("article").count()
@@ -67,14 +85,22 @@ def check_page(browser, url, width, height):
         assert page.locator("article").count() > before
 
     page.click("#method")
+    expect(page.locator("#modal-title")).to_have_text("Methodology")
+    page.keyboard.press("Escape")
+    vietnamese.click()
+    expect(page.locator("html")).to_have_attribute("data-theme", "dark")
+    page.click("#method")
     expect(page.locator("#modal-title")).to_have_text("Cách thống kê")
     page.keyboard.press("Escape")
     page.route("**/data.js", lambda route: route.abort())
     page.reload()
     expect(page.locator("#retry")).to_be_visible()
+    english.click()
+    expect(page.locator("#retry")).to_have_text("Try again")
     page.unroute("**/data.js")
     page.click("#retry")
     expect(page.locator("#dashboard")).to_be_visible()
+    expect(page.locator("html")).to_have_attribute("lang", "en")
     assert not errors, errors
     page.close()
     print(f"{browser.browser_type.name} {width}×{height} OK", flush=True)

@@ -267,7 +267,7 @@ select:disabled { padding-right: 12px }
 .graph:focus-within { outline: 2px solid var(--violet); outline-offset: 9px }
 #marker { position: absolute; width: 13px; height: 13px; border-radius: 50%; background: currentColor; border: 3px solid var(--panel); box-shadow: 0 0 0 5px #8259ff29,0 1px 5px #44228430; transform: translate(-50%,-50%) }
 #dates { margin: 14px 0 0 28px; position: relative; height: 16px; color: var(--muted); font-size: 11.5px }
-#dates span { position: absolute; transform: translateX(-50%) }
+#dates span { white-space: nowrap; position: absolute; transform: translateX(-50%) }
 #dates span:last-child { transform: translateX(-75%) }
 .month { gap: 4px }
 .month b { font-size: 13px; min-width: 98px; text-align: center; font-weight: 600 }
@@ -328,6 +328,7 @@ select:disabled { padding-right: 12px }
   padding: 18px calc(var(--pad) - 3px);
   color: var(--secondary);
   font-size: 13px;
+  --ring-size: 55px;
   --track: color-mix(in srgb, var(--accent) 15%, var(--panel));
 }
 #groups button:enabled:hover { transform: translateY(-2px); border-color: var(--accent); box-shadow: 0 6px 18px #2b235211 }
@@ -346,11 +347,14 @@ select:disabled { padding-right: 12px }
   color: color-mix(in srgb, var(--accent) 85%, var(--text));
 }
 .group-title i + b + i { color: var(--muted); margin-left: auto; width: 16px; height: 16px }
-.group-metric { margin-top: 10px; flex-wrap: wrap }
+.group-metric { margin-top: 10px; flex-wrap: wrap; row-gap: 3px }
+@media (min-width: 730px) {
+  #groups button > span:not(.group-title, .ring) { max-width: calc(100% - var(--ring-size) - 9px) }
+}
 .group-metric strong { font-size: 29px; letter-spacing: -1px; font-weight: 690 }
 .group-metric small { background: var(--soft); color: var(--secondary); font-size: 11px; font-weight: 530; padding: 3px 7px; border-radius: 6px }
 .ring {
-  width: 55px;
+  width: var(--ring-size);
   aspect-ratio: 1;
   position: absolute;
   top: 72px;
@@ -466,7 +470,8 @@ dialog .square { min-width: 36px; height: 36px }
   .group-title { font-size: 14px; gap: 8px }
   .group-metric { gap: 6px }
   .group-metric strong { font-size: 26px }
-  .ring { width: 45px; top: 71px; right: 15px }
+  #groups button { --ring-size: 45px }
+  .ring { top: 71px; right: 15px }
 }
 @media (max-width: 1020px) {
   .overview { grid-template-columns: 40% 44% }
@@ -478,7 +483,8 @@ dialog .square { min-width: 36px; height: 36px }
   .group-title i:first-child { width: 30px; height: 30px; padding: 6px }
   .group-metric strong { font-size: 24px }
   #groups button { padding: 14px; font-size: 12px }
-  .ring { width: 36px; top: 66px; right: 12px }
+  #groups button { --ring-size: 36px }
+  .ring { top: 66px; right: 12px }
 }
 @media (max-width: 900px) {
   :root { --sidebar: 0px; scroll-padding-top: 84px }
@@ -600,4 +606,66 @@ dialog .square { min-width: 36px; height: 36px }
 @media (prefers-reduced-motion: reduce) {
   :root { scroll-behavior: auto }
   *, *::before, *::after { animation: none !important; transition: none !important }
+}
+
+/* Keep both language choices visible even when the sidebar is collapsed. */
+.languages {
+  display: flex;
+  flex: none;
+  padding: 3px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  border-radius: 11px;
+}
+.languages button {
+  justify-content: center;
+  width: 39px;
+  height: 34px;
+  border-radius: 8px;
+  color: var(--secondary);
+  font-size: 12px;
+  font-weight: 650;
+}
+.languages button:hover { background: var(--soft); color: var(--purple) }
+.languages button[aria-pressed="true"] { background: var(--tint); color: var(--purple) }
+.languages button:focus-visible { outline-offset: 0 }
+#status { min-width: 0 }
+#updated { display: block; text-wrap: balance }
+html:lang(en) .calendar .month b { min-width: 66px }
+html:lang(en) #dates span:last-child { transform: translateX(-86%) }
+html:lang(en) #dates span:first-child { transform: translateX(-38%) }
+@media (max-width: 1050px) {
+  .sync { gap: 9px }
+  #status { max-width: 180px }
+  #updated { text-wrap: pretty }
+  html:lang(en) #dates span:nth-child(2), html:lang(en) #dates span:nth-child(5) { display: none }
+}
+@media (max-width: 729px) {
+  html:lang(en) #dates span:nth-child(2), html:lang(en) #dates span:nth-child(5) { display: block }
+}
+@media (max-width: 660px) {
+  .page-head { flex-direction: column; align-items: stretch; gap: 10px }
+  .sync { text-align: left; gap: 8px }
+  #health { justify-content: start }
+  #status { flex: 1; max-width: none }
+  #updated { text-wrap: balance }
+}
+@media (max-width: 440px) {
+  html:lang(en) #dates span:nth-child(2), html:lang(en) #dates span:nth-child(5) { display: none }
+  .languages button { width: 36px }
+  .sync { font-size: 11.5px }
+  html:lang(en) .group-metric small { font-size: 10px }
+}
+@media (max-width: 359px) {
+  .sync { gap: 6px }
+  .languages button { width: 33px }
+  .section-head h2 { font-size: 15px }
+  html:lang(en) .month b { min-width: 58px }
+  .range-picker select { padding-left: 8px; padding-right: 25px; font-size: 12px }
+  #readout { font-size: 11px }
+}
+@media (min-width: 730px) and (max-width: 1099px) {
+  .calendar h2 i { display: none }
+  .calendar h2 { font-size: 15px }
 }

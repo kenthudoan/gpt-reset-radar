@@ -3,80 +3,87 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Theo dõi thông báo đặt lại hạn mức ChatGPT và Codex, tra cứu lịch reset và thống kê các đợt đã hoàn tất theo giờ Việt Nam.">
-  <title>Reset Radar · Theo dõi hạn mức GPT</title>
+  <meta name="description" data-i18n-content="description" content="Theo dõi thông báo đặt lại hạn mức ChatGPT và Codex, xem lịch sử và thống kê theo giờ Việt Nam.">
+  <title data-i18n="pageTitle">Reset Radar · Theo dõi hạn mức GPT</title>
   <link rel="icon" href="radar.svg">
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('radar-theme') || 'light' } catch {}</script>
-  <link rel="stylesheet" href="style.css?v=2">
-  <script src="shell.js?v=2" defer></script>
-  <script src="events-vi.js?v=2" defer></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script src="locales/vi.js?v=3" defer></script>
+  <script src="locales/en.js?v=3" defer></script>
+  <script src="i18n.js?v=3" defer></script>
+  <script src="shell.js?v=3" defer></script>
+  <script src="events-vi.js?v=3" defer></script>
   <script src="data.js" defer></script>
-  <script src="app.js?v=2" defer></script>
+  <script src="app.js?v=3" defer></script>
 </head>
 <body>
-  <a class="skip" href="#tong-quan">Đến nội dung chính</a>
-  <aside id="sidebar" aria-label="Thanh bên">
+  <a class="skip" href="#tong-quan" data-i18n="skip">Đến nội dung chính</a>
+  <aside id="sidebar" data-i18n-aria-label="sidebar" aria-label="Thanh bên">
     <div class="side-head">
       <a class="brand" href="./"><img src="radar.svg" width="36" height="36" alt="">Reset Radar</a>
-      <button id="closeMenu" class="square" aria-label="Đóng trình đơn"><i data-icon="close"></i></button>
+      <button id="closeMenu" class="square" data-i18n-aria-label="closeMenu" aria-label="Đóng trình đơn"><i data-icon="close"></i></button>
     </div>
-    <nav aria-label="Điều hướng chính">
-      <h2>Theo dõi</h2>
-      <a href="#tong-quan" aria-current="location"><i data-icon="grid"></i>Tổng quan</a>
-      <a href="#xu-huong"><i data-icon="chart"></i>Xu hướng</a>
-      <a href="#lich"><i data-icon="calendar"></i>Lịch reset</a>
-      <a href="#su-kien"><i data-icon="layers"></i>Sự kiện</a>
-      <a href="#ban-tin"><i data-icon="news"></i>Bản tin<span class="count" id="total"></span></a>
-      <h2>Tài nguyên</h2>
-      <button id="sources" aria-haspopup="dialog"><i data-icon="database"></i>Nguồn dữ liệu</button>
-      <button id="explain" aria-haspopup="dialog"><i data-icon="book"></i>Cách tính tỷ lệ</button>
+    <nav data-i18n-aria-label="navigation" aria-label="Điều hướng chính">
+      <h2 data-i18n="monitor">Theo dõi</h2>
+      <a href="#tong-quan" aria-current="location"><i data-icon="grid"></i><span data-i18n="overview">Tổng quan</span></a>
+      <a href="#xu-huong"><i data-icon="chart"></i><span data-i18n="trends">Xu hướng</span></a>
+      <a href="#lich"><i data-icon="calendar"></i><span data-i18n="calendar">Lịch đặt lại</span></a>
+      <a href="#su-kien"><i data-icon="layers"></i><span data-i18n="events">Sự kiện</span></a>
+      <a href="#ban-tin"><i data-icon="news"></i><span data-i18n="news">Bản tin</span><span class="count" id="total"></span></a>
+      <h2 data-i18n="resources">Tài nguyên</h2>
+      <button id="sources" aria-haspopup="dialog"><i data-icon="database"></i><span data-i18n="sources">Nguồn dữ liệu</span></button>
+      <button id="explain" aria-haspopup="dialog"><i data-icon="book"></i><span data-i18n="explain">Cách tính tỷ lệ</span></button>
       <a href="https://github.com/kenthudoan/gpt-reset-radar" target="_blank" rel="noopener"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a>
     </nav>
     <div class="side-bottom">
-      <a class="support" id="support" href="#donate" aria-haspopup="dialog"><i data-icon="heart"></i>Ủng hộ dự án<i data-icon="right"></i></a>
-      <button id="theme"><i data-icon="moon"></i><span>Giao diện tối</span><span class="switch"></span></button>
+      <a class="support" id="support" href="#donate" aria-haspopup="dialog"><i data-icon="heart"></i><span data-i18n="support">Ủng hộ dự án</span><i data-icon="right"></i></a>
+      <button id="theme"><i data-icon="moon"></i><span data-i18n="theme">Giao diện tối</span><span class="switch"></span></button>
     </div>
   </aside>
 
   <div class="mobile-bar">
-    <button id="openMenu" class="square" aria-label="Mở trình đơn" aria-haspopup="dialog" aria-controls="drawer"><i data-icon="menu"></i></button>
+    <button id="openMenu" class="square" data-i18n-aria-label="openMenu" aria-label="Mở trình đơn" aria-haspopup="dialog" aria-controls="drawer"><i data-icon="menu"></i></button>
     <a class="brand" href="./"><img src="radar.svg" width="31" height="31" alt="">Reset Radar</a>
-    <a class="support" href="#donate" aria-haspopup="dialog" aria-label="Ủng hộ dự án"><i data-icon="heart"></i></a>
+    <a class="support" href="#donate" aria-haspopup="dialog" data-i18n-aria-label="support" aria-label="Ủng hộ dự án"><i data-icon="heart"></i></a>
   </div>
 
   <main id="tong-quan" tabindex="-1">
     <header class="page-head">
       <div>
-        <h1>Theo dõi hạn mức GPT</h1>
-        <p>ChatGPT và Codex <span>·</span> Giờ Việt Nam (UTC+7)</p>
+        <h1 data-i18n="heading">Theo dõi hạn mức GPT</h1>
+        <p data-i18n="subheading">ChatGPT và Codex · Giờ Việt Nam (UTC+7)</p>
       </div>
       <div class="sync">
         <div id="status" role="status">
-          <span id="health">Đang tải dữ liệu…</span>
+          <span id="health" data-i18n="loading">Đang tải dữ liệu…</span>
           <span id="updated"></span>
         </div>
-        <button class="square" id="refresh" title="Tải lại dữ liệu đã công bố" aria-label="Tải lại dữ liệu"><i data-icon="refresh"></i></button>
+        <div class="languages" role="group" data-i18n-aria-label="language" aria-label="Ngôn ngữ">
+          <button type="button" lang="vi" data-language="vi" aria-label="VI – Tiếng Việt" title="Tiếng Việt">VI</button>
+          <button type="button" lang="en" data-language="en" aria-label="EN – English" title="English">EN</button>
+        </div>
+        <button class="square" id="refresh" data-i18n-title="reloadHint" title="Tải lại dữ liệu đã công bố" data-i18n-aria-label="refresh" aria-label="Tải lại dữ liệu"><i data-icon="refresh"></i></button>
       </div>
     </header>
-    <noscript><style>#loading,.sync {display:none}</style>Bạn cần bật JavaScript để xem lịch và bản tin reset.</noscript>
+    <noscript><style>#loading,.sync {display:none}</style>Bật JavaScript để xem lịch và bản tin. <span lang="en">Enable JavaScript to view the calendar and updates.</span></noscript>
     <div id="loading" aria-hidden="true"><div></div><div></div><div></div></div>
     <div id="unavailable" class="panel empty" hidden>
       <i data-icon="cloud"></i>
-      <h2>Chưa thể hiển thị bảng theo dõi</h2>
-      <p>Kiểm tra kết nối mạng rồi thử tải lại dữ liệu.</p>
-      <button class="primary" id="retry"><i data-icon="refresh"></i>Thử lại</button>
+      <h2 data-i18n="unavailable">Chưa thể hiển thị bảng theo dõi</h2>
+      <p data-i18n="connection">Kiểm tra kết nối mạng rồi thử tải lại dữ liệu.</p>
+      <button class="primary" id="retry"><i data-icon="refresh"></i><span data-i18n="retry">Thử lại</span></button>
     </div>
     <div id="dashboard" hidden>
-      <section class="overview" aria-label="Tổng quan về reset">
+      <section class="overview" data-i18n-aria-label="overviewLabel" aria-label="Tổng quan về các đợt đặt lại hạn mức">
         <div class="metric">
-          <h2><button id="why" aria-haspopup="dialog" title="Xem cách tính tỷ lệ">Tỷ lệ reset tham khảo<i data-icon="info"></i></button></h2>
+          <h2><button id="why" aria-haspopup="dialog" data-i18n-title="why" title="Xem cách tính tỷ lệ"><span data-i18n="rateTitle">Tỷ lệ đặt lại hạn mức</span><i data-icon="info"></i></button></h2>
           <div class="figure"><strong id="rate"></strong><span id="badge"></span></div>
           <p id="basis"></p>
         </div>
         <div class="signal">
-          <div class="signal-label"><i data-icon="radio"></i>Tình trạng reset</div>
+          <div class="signal-label"><i data-icon="radio"></i><span data-i18n="status">Trạng thái đặt lại</span></div>
           <h2 id="summary"></h2>
           <p id="detail"></p>
         </div>
@@ -85,9 +92,9 @@
       <div class="analytics">
         <section class="panel trend" id="xu-huong" aria-labelledby="trend-title" tabindex="-1">
           <div class="section-head">
-            <h2 id="trend-title"><i data-icon="chart"></i>Xu hướng reset</h2>
+            <h2 id="trend-title"><i data-icon="chart"></i><span data-i18n="trendTitle">Xu hướng đặt lại</span></h2>
             <label class="range-picker" id="periodPicker" hidden>
-              <select id="period" aria-label="Khoảng thời gian hiển thị"></select>
+              <select id="period" data-i18n-aria-label="period" aria-label="Khoảng thời gian hiển thị"></select>
               <i data-icon="down"></i>
             </label>
           </div>
@@ -96,82 +103,82 @@
             <div class="chart">
               <div id="scale" aria-hidden="true"></div>
               <div class="graph">
-                <svg id="history" viewBox="0 0 500 160" preserveAspectRatio="none" role="img" aria-label="Số ngày ghi nhận reset trong 7 ngày tính đến từng mốc"></svg>
+                <svg id="history" viewBox="0 0 500 160" preserveAspectRatio="none" role="img" data-i18n-aria-label="chartLabel" aria-label="Số ngày có xác nhận đặt lại hạn mức trong 7 ngày tính đến từng mốc"></svg>
                 <div id="marker" aria-hidden="true"></div>
-                <input type="range" id="cursor" min="0" aria-label="Chọn ngày để xem số ngày ghi nhận reset trong 7 ngày">
+                <input type="range" id="cursor" min="0" data-i18n-aria-label="cursorLabel" aria-label="Chọn ngày để xem số ngày có xác nhận đặt lại trong 7 ngày gần nhất">
               </div>
             </div>
             <div id="dates" aria-hidden="true"></div>
           </div>
           <div class="empty" id="noHistory">
-            <i data-icon="chart"></i><p>Chưa đủ dữ liệu để vẽ biểu đồ xu hướng.</p>
+            <i data-icon="chart"></i><p data-i18n="noHistory">Chưa đủ dữ liệu để hiển thị xu hướng.</p>
           </div>
         </section>
 
         <section class="panel calendar" id="lich" aria-labelledby="calendar-title" tabindex="-1">
           <div class="section-head">
-            <h2 id="calendar-title"><i data-icon="calendar"></i>Lịch reset</h2>
+            <h2 id="calendar-title"><i data-icon="calendar"></i><span data-i18n="calendar">Lịch đặt lại</span></h2>
             <div class="month">
-              <button class="square" id="prev" aria-label="Tháng trước"><i data-icon="left"></i></button>
+              <button class="square" id="prev" data-i18n-aria-label="previousMonth" aria-label="Tháng trước"><i data-icon="left"></i></button>
               <b id="month" aria-live="polite"></b>
-              <button class="square" id="next" aria-label="Tháng sau"><i data-icon="right"></i></button>
+              <button class="square" id="next" data-i18n-aria-label="nextMonth" aria-label="Tháng sau"><i data-icon="right"></i></button>
             </div>
           </div>
           <div id="days"></div>
-          <div class="legend" id="legend"><span>Thông báo reset</span><span>Đã reset</span></div>
+          <div class="legend" id="legend"><span data-i18n="plan">Thông báo</span><span data-i18n="done">Đã hoàn tất</span></div>
           <a href="#ban-tin" id="matches" hidden></a>
         </section>
       </div>
 
       <section class="events" id="su-kien" aria-labelledby="event-title" tabindex="-1">
         <div class="section-head">
-          <h2 id="event-title">Tỷ lệ reset trong 24 giờ sau sự kiện</h2>
-          <button id="method" aria-haspopup="dialog"><i data-icon="info"></i>Cách thống kê</button>
+          <h2 id="event-title" data-i18n="eventTitle">Tỷ lệ đặt lại hạn mức trong 24 giờ sau sự kiện</h2>
+          <button id="method" aria-haspopup="dialog"><i data-icon="info"></i><span data-i18n="method">Cách thống kê</span></button>
         </div>
         <div id="groups"></div>
-        <p class="note">Tính theo thời điểm đăng tin xác nhận. Các khoảng theo dõi có thể trùng nhau. Tỷ lệ lịch sử không chứng minh quan hệ nhân quả.</p>
+        <p class="note" data-i18n="note">Thống kê dựa trên thời điểm đăng tin xác nhận. Các khoảng theo dõi có thể trùng nhau. Số liệu lịch sử không chứng minh quan hệ nhân quả.</p>
       </section>
 
       <section class="feed" id="ban-tin" aria-labelledby="feed-title" tabindex="-1">
         <div class="section-head">
-          <h2 id="feed-title">Bản tin reset <span class="count" id="count"></span></h2>
-          <div class="tabs" role="group" aria-label="Lọc bản tin">
-            <button data-filter="all">Tất cả</button>
-            <button data-filter="plan">Thông báo reset</button>
-            <button data-filter="done">Đã reset</button>
+          <h2 id="feed-title"><span data-i18n="feed">Bản tin hạn mức</span><span class="count" id="count"></span></h2>
+          <div class="tabs" role="group" data-i18n-aria-label="filter" aria-label="Lọc bản tin">
+            <button data-filter="all" data-i18n="all">Tất cả</button>
+            <button data-filter="plan" data-i18n="plan">Thông báo</button>
+            <button data-filter="done" data-i18n="done">Đã hoàn tất</button>
           </div>
         </div>
         <p id="results" class="sr-only" role="status"></p>
         <button id="clear" hidden></button>
         <div class="panel">
           <div id="posts"></div>
-          <button id="more">Xem thêm<i data-icon="down"></i></button>
+          <button id="more"><span data-i18n="more">Xem thêm</span><i data-icon="down"></i></button>
         </div>
       </section>
     </div>
     <footer>
-      <p>Thu thập mỗi 3 giờ · Đây là dự án độc lập với OpenAI.</p>
-      <a href="https://github.com/Visuals-AI/gpt-reset-radar" target="_blank" rel="noopener">Dự án gốc của Visuals-AI<i data-icon="external"></i></a>
+      <p data-i18n="footer">Thu thập dữ liệu 3 giờ một lần · Dự án độc lập với OpenAI.</p>
+      <a href="https://github.com/Visuals-AI/gpt-reset-radar" target="_blank" rel="noopener"><span data-i18n="credits">Dự án gốc của Visuals-AI</span><i data-icon="external"></i></a>
     </footer>
   </main>
 
   <dialog id="info" aria-labelledby="modal-title">
-    <form method="dialog"><button class="square" aria-label="Đóng"><i data-icon="close"></i></button></form>
+    <form method="dialog"><button class="square" data-i18n-aria-label="close" aria-label="Đóng"><i data-icon="close"></i></button></form>
     <div id="modal"></div>
   </dialog>
-  <dialog id="drawer" aria-label="Trình đơn"></dialog>
+  <dialog id="drawer" data-i18n-aria-label="menu" aria-label="Trình đơn"></dialog>
   <dialog id="donate" aria-labelledby="donate-title">
-    <a class="square" id="dismiss" href="#" aria-label="Đóng phần ủng hộ"><i data-icon="close"></i></a>
+    <a class="square" id="dismiss" href="#" data-i18n-aria-label="closeSupport" aria-label="Đóng cửa sổ ủng hộ"><i data-icon="close"></i></a>
     <i class="heart" data-icon="heart"></i>
-    <h2 id="donate-title">Ủng hộ Reset Radar</h2>
-    <p>Quét mã VietQR bằng ứng dụng ngân hàng và nhập số tiền bạn muốn ủng hộ.</p>
-    <img id="qr" src="vietqr.png" width="246" height="246" alt="VietQR chuyển khoản đến Techcombank, số tài khoản 397983">
+    <h2 id="donate-title" data-i18n="donate">Ủng hộ Reset Radar</h2>
+    <p data-i18n="scan">Quét mã VietQR bằng ứng dụng ngân hàng và nhập số tiền bạn muốn ủng hộ.</p>
+    <img id="qr" src="vietqr.png" width="246" height="246" data-i18n-alt="qrAlt" alt="Mã VietQR chuyển khoản đến Techcombank, số tài khoản 397983">
     <div class="bank"><span>Techcombank</span><strong id="account">397983</strong></div>
     <div class="actions">
-      <button id="copy" class="primary"><i data-icon="copy"></i>Sao chép số tài khoản</button>
-      <a class="square" href="vietqr.png" download="Reset-Radar-VietQR.png" aria-label="Tải mã VietQR" title="Tải mã VietQR"><i data-icon="download"></i></a>
+      <button id="copy" class="primary"><i data-icon="copy"></i><span data-i18n="copy">Sao chép số tài khoản</span></button>
+      <a class="square" href="vietqr.png" download="Reset-Radar-VietQR.png" data-i18n-aria-label="download" aria-label="Tải mã VietQR" data-i18n-title="download" title="Tải mã VietQR"><i data-icon="download"></i></a>
     </div>
-    <p id="confirmation" role="status">Kiểm tra tên người nhận trước khi xác nhận chuyển khoản.</p>
+    <p id="confirmation" role="status" data-i18n="reminder">Kiểm tra tên người nhận trước khi xác nhận chuyển khoản.</p>
   </dialog>
 </body>
 </html>

@@ -32,7 +32,7 @@ class VietnameseLocaleTests(unittest.TestCase):
         row = record(Post("Retro AI Tracker", "https://x.com/test/status/1", posted, text), match)
         self.assertNotIn("Tomorrow", row["quote"])
         self.assertEqual(row["deadline"], "2026-12-27T07:00:00+07:00")
-        self.assertIn("trước 27/12/2026 07:00", forecast([row], posted)[0])
+        self.assertIn("trước 07:00 ngày 27/12/2026", forecast([row], posted)[0])
         self.assertFalse(active_plan([row], posted + timedelta(days=2)))
 
     def test_published_date_precedes_updated(self):

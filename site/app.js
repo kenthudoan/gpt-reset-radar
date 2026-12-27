@@ -65,8 +65,34 @@ function modal(title, lines) {
 const day = 86400000;
 const local = (t) => new Date(Date.parse(t) + 7 * 3600000).toISOString();
 const date = (t) => local(t).slice(0, 10);
-const dayLabel = (d) => d.split('-').reverse().join('/');
-const stamp = (t) => dayLabel(date(t)) + ' ' + local(t).slice(11, 16);
+const { t, dayLabel } = i18n;
+const stamp = (time) => dayLabel(date(time)) + ' ' + local(time).slice(11, 16);
+const timeOnDate = (time) => t('timeOnDate', { time: local(time).slice(11, 16), date: dayLabel(date(time)) });
+const expectedTime = (row) =>
+  t(['by', 'before', 'at'].includes(row.deadlineRelation) ? row.deadlineRelation : 'at', {
+    stamp: timeOnDate(row.deadline),
+  });
+
+// These identifiers come from the collector, including older published snapshots.
+const sourceKeys = new Map([
+  ['Tin tức OpenAI', 'sourceNews'],
+  ['Thông báo nhà phát triển', 'sourceDev'],
+  ['Cập nhật ChatGPT / Codex', 'sourceChangelog'],
+  ['Trạng thái OpenAI', 'sourceStatus'],
+  ['Lịch sử sự cố OpenAI', 'sourceHistory'],
+]);
+const holidays = new Map([
+  ['Tết Dương lịch', 'newYear'],
+  ['Quốc khánh Mỹ', 'independence'],
+  ['Lễ Lao động (Mỹ)', 'labor'],
+  ['Lễ Tạ ơn (Mỹ)', 'thanksgiving'],
+  ['Giáng sinh', 'christmas'],
+]);
+function sourceName(value) {
+  const name = value.split('dẫn lại ').pop().replace(/^X /, '');
+  return sourceKeys.has(name) ? t(sourceKeys.get(name)) : name;
+}
+
 const ratio = (a, b) => Math.round((100 * a) / b);
 
 function overview(snapshot) {
@@ -75,75 +101,61 @@ function overview(snapshot) {
   const active = snapshot.activePlan ?? (latest?.plan && Date.parse(updated) - Date.parse(latest.time) < day);
   const stale = Date.now() - Date.parse(updated) > 6 * 3600000;
   const partial = Object.values(sources).includes(false);
-  $('health').textContent = stale ? 'Dữ liệu có thể đã cũ' : partial ? 'Một số nguồn gặp lỗi' : 'Đã cập nhật';
+  $('health').textContent = t(stale ? 'stale' : partial ? 'partial' : 'fresh');
   $('status').classList.toggle('warn', stale || partial);
-  $('updated').textContent = (stale || partial ? 'Cập nhật lúc ' : '') + stamp(updated);
+  $('updated').textContent = stale || partial ? t('lastUpdated', { stamp: stamp(updated) }) : stamp(updated);
   const enough = active ? s.plans >= 5 : s.days >= 14;
   const probability = snapshot.probability ?? (active ? ratio(s.hits, s.plans) : ratio(s.activeDays, s.days));
   $('rate').innerHTML = enough ? Number(probability) + '<small>%</small>' : '—';
-  $('badge').textContent = !enough ? 'Chưa đủ mẫu' : active ? 'Theo thông báo' : 'Theo ngày';
-  $('basis').textContent = active
-    ? s.hits + '/' + s.plans + ' thông báo có tin hoàn tất trong 24 giờ'
-    : s.activeDays + '/' + s.days + ' ngày trọn vẹn có tin xác nhận hoàn tất';
-  if (!enough) {
-    $('basis').textContent = active
-      ? 'Cần ít nhất 5 thông báo đã theo dõi đủ 24 giờ.'
-      : 'Cần ít nhất 14 ngày trọn vẹn để tính tỷ lệ.';
+  $('badge').textContent = t(!enough ? 'insufficient' : active ? 'perPlan' : 'perDay');
+  $('basis').textContent = enough
+    ? t(active ? 'planBasis' : 'dailyBasis', {
+        hits: active ? s.hits : s.activeDays,
+        total: active ? s.plans : s.days,
+      })
+    : t(active ? 'needPlans' : 'needDays');
+
+  // Render the structured snapshot in the current language, including old snapshots
+  // whose forecastTitle/forecastBasis are available only in Vietnamese.
+  const passed = latest?.plan && latest.deadline && Date.parse(latest.deadline) <= Date.now();
+  const tooOld = latest && Date.now() - Date.parse(latest.time) >= day;
+  let title = t(rows.length ? 'noTime' : 'noData');
+  let basis = t('noPlan');
+  if (active && (passed || tooOld)) {
+    title = t(passed ? 'expired' : 'planExpired');
+    basis = t('checkAccount');
+  } else if (active && latest) {
+    const second = /second reset/i.test(latest.quote);
+    title = latest.deadline
+      ? t(second ? 'secondReset' : 'nextReset', { when: expectedTime(latest) })
+      : t('announced');
+    basis = t(second && latest.done ? 'secondBasis' : 'planDetails', { source: sourceName(latest.source) });
+  } else if (passed) {
+    basis = t('past');
+  } else if (latest?.done && !latest.plan) {
+    basis = t('completed');
   }
-  const deadlinePassed = active && latest?.deadline && Date.parse(latest.deadline) <= Date.now();
-  const planTooOld = active && latest && Date.now() - Date.parse(latest.time) >= day;
-  if (deadlinePassed || planTooOld) {
-    $('summary').textContent = deadlinePassed ? 'Mốc reset dự kiến đã qua' : 'Thông báo đã quá 24 giờ theo dõi';
-    $('detail').textContent =
-      'Chưa có xác nhận mới. Hãy kiểm tra hạn mức cá nhân. Tỷ lệ tính tại lần cập nhật gần nhất.';
-  } else {
-    $('summary').textContent =
-      snapshot.forecastTitle || (active ? 'Đã có thông báo reset' : 'Chưa có thông báo reset mới');
-    $('detail').textContent =
-      snapshot.forecastBasis ||
-      (active && latest
-        ? 'Thông báo lúc ' + stamp(latest.time) + ' · ' + latest.source.split('dẫn lại ').pop()
-        : 'Số liệu chỉ để tham khảo. Hãy kiểm tra hạn mức cá nhân.');
-  }
+  $('summary').textContent = title;
+  $('detail').textContent = basis;
 
   $('why').onclick = $('explain').onclick = () =>
-    modal('Cách tính tỷ lệ reset', [
-      'Reset là việc đặt lại hạn mức sử dụng. Reset Radar tổng hợp tin công khai và không đọc hạn mức cá nhân của bạn.',
-      'Khi có thông báo còn hiệu lực và chưa đủ 24 giờ, tỷ lệ cho biết có bao nhiêu thông báo trước đây được xác nhận hoàn tất trong 24 giờ sau khi đăng.',
-      'Trong ' +
-        s.plans +
-        ' thông báo đã theo dõi đủ 24 giờ, có ' +
-        s.hits +
-        ' thông báo đi kèm tin xác nhận. Cần ít nhất 5 thông báo để tính tỷ lệ. Một tin có thể xác nhận nhiều thông báo.',
-      'Khi không có thông báo còn hiệu lực, tỷ lệ được tính theo ngày. Trong ' +
-        s.days +
-        ' ngày trọn vẹn gần nhất theo giờ Việt Nam, có ' +
-        s.activeDays +
-        ' ngày ghi nhận reset hoàn tất. Cần ít nhất 14 ngày để tính tỷ lệ.',
-      'Khi tần suất theo ngày đạt 70%, hệ thống có thể cảnh báo ngay cả khi chưa có thông báo cụ thể. Thông báo rõ ràng không phụ thuộc vào ngưỡng này. Mỗi đợt chỉ có một cảnh báo tự động.',
-      'Dữ liệu Codex từ Retro AI Tracker có thể thiếu hoặc chậm. Không tính lượt reset có thể tích lũy hoặc đổi riêng. Không cộng tỷ lệ sau sự kiện vào tỷ lệ trên. Số liệu lịch sử không bảo đảm tài khoản của bạn sẽ được reset.',
+    modal(t('whyTitle'), [
+      t('whyIntro'),
+      t('whyActive'),
+      t('whySamples', s),
+      t('whyDaily', s),
+      t('whyAlert'),
+      t('whyCaveat'),
     ]);
   $('sources').onclick = () => {
-    const box = modal('Nguồn dữ liệu', [
-      'Kết quả thu thập lúc ' +
-        stamp(updated) +
-        ' (UTC+7). Nút tải lại chỉ đọc dữ liệu đã công bố. Hệ thống thu thập mỗi 3 giờ.',
-    ]);
+    const box = modal(t('sources'), [t('sourcesIntro', { stamp: stamp(updated) })]);
     const list = add(box, 'ul', null, 'sources');
     for (const [name, status] of Object.entries(sources)) {
-      const li = add(list, 'li', name);
-      add(
-        li,
-        'span',
-        status === null ? 'Chưa cấu hình' : status ? 'Thành công' : 'Thất bại',
-        status === null ? '' : status ? 'ok' : 'failed',
-      );
+      const li = add(list, 'li', sourceName(name));
+      const code = status === null ? 'unconfigured' : status ? 'ok' : 'failed';
+      add(li, 'span', t(code), code);
     }
-    add(
-      box,
-      'p',
-      'Lịch phân nhóm theo ngày đăng tại Việt Nam. Với tin do bên thứ ba dẫn lại, hãy mở bài đăng gốc để kiểm chứng.',
-    );
+    add(box, 'p', t('sourcesNote'));
   };
 }
 
@@ -154,7 +166,7 @@ function renderResetHistory({ rows, updated }) {
   const end = dayOf(updated);
   const start = Math.max(end - 89, Math.min(...archive.map((row) => dayOf(row.time))) + 6);
   if (end <= start) return;
-  const label = (d) => new Date(d * day).toISOString().slice(5, 10).split('-').reverse().join('/');
+  const label = (d) => dayLabel(new Date(d * day).toISOString().slice(0, 10), true);
   const history = Array.from({ length: end - start + 1 }, (_, i) => {
     let count = 0;
     for (let j = 0; j < 7; j++) if (dates.has(start + i - j)) count++;
@@ -162,16 +174,15 @@ function renderResetHistory({ rows, updated }) {
   });
 
   const picker = $('period');
-  for (const days of new Set([history.length, ...[60, 30].filter((n) => n < history.length)])) {
-    add(picker, 'option', days + ' ngày').value = days;
-  }
+  const periods = [history.length, ...[60, 30].filter((n) => n < history.length)];
+  for (const days of periods) add(picker, 'option', t('days', { count: days })).value = days;
   picker.value = history.length;
   picker.disabled = picker.children.length === 1;
   $('periodPicker').hidden = false;
   $('noHistory').hidden = true;
   $('history').closest('.plot').hidden = false;
   const slider = $('cursor');
-  function draw() {
+  function draw(position) {
     const series = history.slice(-Number(picker.value));
     const last = series.length - 1;
     const max = Math.max(2, ...series);
@@ -195,12 +206,12 @@ function renderResetHistory({ rows, updated }) {
       add($('dates'), 'span', label(end - last + pos)).style.left = (pos / last) * 100 + '%';
     }
     slider.max = last;
-    slider.value = last;
+    slider.value = position ?? last;
     slider.oninput = () => {
       const i = Number(slider.value);
       $('marker').style.left = (100 * i) / last + '%';
       $('marker').style.top = (1 - series[i] / max) * 100 + '%';
-      const value = label(end - last + i) + ' · ' + series[i] + '/7 ngày reset';
+      const value = t('readout', { date: label(end - last + i), count: series[i] });
       $('readout').textContent = value;
       slider.setAttribute('aria-valuetext', value);
     };
@@ -212,48 +223,51 @@ function renderResetHistory({ rows, updated }) {
     };
     slider.oninput();
   }
-  picker.onchange = draw;
+  picker.onchange = () => draw();
   draw();
+  i18n.onChange(() => {
+    periods.forEach((count, i) => (picker.children[i].textContent = t('days', { count })));
+    draw(slider.value);
+  });
 }
 
+const expandedQuotes = new Set();
 function article(box, r) {
   const post = add(box, 'article', null, 'post');
   add(post, 'i').innerHTML = icon(r.url.startsWith('https://x.com/') ? 'x' : 'radio');
   const content = add(post, 'div');
   const meta = add(content, 'div', null, 'meta');
   const byline = add(meta, 'span', null, 'byline');
-  add(byline, 'b', r.source.split('dẫn lại ').pop().replace(/^X /, ''));
+  add(byline, 'b', sourceName(r.source));
   add(byline, 'time', stamp(r.time)).dateTime = r.time;
-  if (r.plan) add(meta, 'mark', 'Thông báo reset');
-  if (r.done) add(meta, 'mark', 'Đã reset', 'done');
-  if (!r.done && !r.plan) add(meta, 'mark', 'Tin liên quan');
+  if (r.plan) add(meta, 'mark', t('plan'));
+  if (r.done) add(meta, 'mark', t('done'), 'done');
+  if (!r.done && !r.plan) add(meta, 'mark', t('related'));
   add(
     content,
     'h3',
-    r.done && r.plan
-      ? 'Đã reset một đợt và thông báo đợt tiếp theo'
-      : r.done
-        ? 'Đã hoàn tất đợt reset'
-        : r.plan
-          ? 'Thông báo đợt reset mới'
-          : 'Tin liên quan đến việc reset hạn mức',
+    t(r.done && r.plan ? 'combinedPost' : r.done ? 'donePost' : r.plan ? 'planPost' : 'relatedPost'),
   );
-  if (r.quoteVi) {
+  if (i18n.lang === 'en') {
+    add(content, 'p', r.quote);
+  } else if (r.quoteVi) {
     add(content, 'p', r.quoteVi);
     const original = add(content, 'details');
-    add(original, 'summary', 'Xem trích dẫn gốc');
+    add(original, 'summary', t('quoteOriginal'));
     add(original, 'p', r.quote).lang = 'en';
+    original.open = expandedQuotes.has(r.url);
+    original.ontoggle = () => {
+      if (original.open) expandedQuotes.add(r.url);
+      else expandedQuotes.delete(r.url);
+    };
   } else {
-    const quote = add(content, 'p', 'Trích dẫn gốc (tiếng Anh) ');
+    const quote = add(content, 'p', t('quoteEnglish') + ' ');
     add(quote, 'q', r.quote).lang = 'en';
   }
-  if (r.plan && r.deadline) {
-    const relation = { by: 'chậm nhất lúc ', before: 'trước ', at: 'lúc ' }[r.deadlineRelation] || '';
-    add(content, 'p', 'Mốc dự kiến ' + relation + stamp(r.deadline) + ' (UTC+7)', 'deadline');
-  }
-  if (r.archive) add(content, 'small', 'Retro AI Tracker dẫn lại');
-  const a = link(post, 'Bài gốc', r.url);
-  a.setAttribute('aria-label', 'Xem bài gốc đăng lúc ' + stamp(r.time));
+  if (r.plan && r.deadline) add(content, 'p', t('estimate', { when: expectedTime(r) }), 'deadline');
+  if (r.archive) add(content, 'small', t('archive'));
+  const a = link(post, t('sourceLink'), r.url);
+  a.setAttribute('aria-label', t('sourceAria', { stamp: timeOnDate(r.time) }));
   return post;
 }
 
@@ -266,12 +280,12 @@ function timeline({ rows, updated }) {
   const filters = document.querySelectorAll('[data-filter]');
   function calendar() {
     const [y, m] = month.split('-').map(Number);
-    $('month').textContent = 'Tháng ' + m + '/' + y;
+    $('month').textContent = i18n.monthLabel(month);
     $('next').disabled = month >= date(updated).slice(0, 7);
     $('prev').disabled = month <= date(rows.at(-1)?.time || updated).slice(0, 7);
     const grid = $('days');
     grid.replaceChildren();
-    for (const w of ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN']) add(grid, 'span', w);
+    for (const w of t('weekdays').split(' ')) add(grid, 'span', w);
     for (let n = (new Date(Date.UTC(y, m - 1, 1)).getUTCDay() + 6) % 7; n; n--) add(grid, 'span');
     const today = date(new Date(Date.now()).toISOString());
     for (let n = 1; n <= new Date(Date.UTC(y, m, 0)).getUTCDate(); n++) {
@@ -285,17 +299,17 @@ function timeline({ rows, updated }) {
       const dots = add(btn, 'span');
       if (events.some((r) => r.plan)) {
         add(dots, 'i');
-        types.push('Thông báo reset');
+        types.push(t('plan'));
       }
       if (events.some((r) => r.done)) {
         add(dots, 'i', null, 'done');
-        types.push('Đã reset');
+        types.push(t('done'));
       }
       if (key === date(updated)) {
         btn.classList.add('latest');
-        types.push('Ngày cập nhật gần nhất');
+        types.push(t('lastDate'));
       }
-      btn.title = [dayLabel(key), events.length + ' bản tin', ...types].join(' · ');
+      btn.title = [dayLabel(key), i18n.posts(events.length), ...types].join(' · ');
       btn.setAttribute('aria-label', btn.title.replace(/^0/, ''));
       btn.onclick = () => {
         selected = selected === key ? '' : key;
@@ -314,27 +328,26 @@ function timeline({ rows, updated }) {
     $('clear').hidden = !selected;
     $('legend').hidden = !!selected;
     $('matches').hidden = !selected;
+    const posts = i18n.posts(items.length);
+    const dayText = selected ? dayLabel(selected) : '';
     if (selected) {
-      $('matches').textContent = 'Xem ' + items.length + ' bản tin ngày ' + dayLabel(selected) + ' ↓';
-      $('clear').textContent = dayLabel(selected) + '  ×  Bỏ lọc ngày';
+      $('matches').textContent = t('matches', { posts, date: dayText });
+      $('clear').textContent = t('clearDate', { date: dayText });
     }
-    $('results').textContent =
-      'Hiển thị ' +
-      Math.min(items.length, limit) +
-      ' trên ' +
-      items.length +
-      ' bản tin' +
-      (selected ? ' ngày ' + dayLabel(selected) : '') +
-      '.';
+    $('results').textContent = t(selected ? 'datedResults' : 'results', {
+      visible: Math.min(items.length, limit),
+      posts,
+      date: dayText,
+    });
     filters.forEach((btn) => btn.setAttribute('aria-pressed', btn.dataset.filter === filter));
     const box = $('posts');
     if (!append) box.replaceChildren();
     if (!items.length) {
       const empty = add(box, 'div', null, 'empty');
       add(empty, 'i').innerHTML = icon('news');
-      add(empty, 'p', rows.length ? 'Không có bản tin phù hợp với bộ lọc.' : 'Chưa có bản tin reset.');
+      add(empty, 'p', t(rows.length ? 'noResults' : 'emptyFeed'));
       if (rows.length)
-        add(empty, 'button', 'Xem tất cả bản tin').onclick = () => {
+        add(empty, 'button', t('showAll')).onclick = () => {
           selected = '';
           filter = 'all';
           render();
@@ -381,85 +394,74 @@ function timeline({ rows, updated }) {
       }),
   );
   render();
+  i18n.onChange(() => {
+    calendar();
+    feed();
+  });
 }
 
-const categories = [
-  [
-    'outages',
-    'Sự cố dịch vụ',
-    'Gồm các đợt giảm hiệu năng và gián đoạn một phần hoặc toàn bộ dịch vụ trên trang trạng thái OpenAI. Mỗi sự cố chỉ tính một lần, từ lúc xuất hiện bất thường đầu tiên.',
-  ],
-  [
-    'holidays',
-    'Ngày lễ lớn',
-    'Tính từ 00:00 tại Los Angeles vào Tết Dương lịch, Quốc khánh Mỹ, Lễ Lao động Mỹ, Halloween, Lễ Tạ ơn và Giáng sinh.',
-  ],
-  [
-    'releases',
-    'Phát hành mô hình',
-    'Tính từ lúc OpenAI đăng tin ra mắt. Hệ thống nhận diện tiêu đề giới thiệu GPT kèm số phiên bản hoặc thông báo về thế hệ GPT mới, kể cả các biến thể.',
-  ],
-];
+const categories = ['outages', 'holidays', 'releases'];
 
-function showEvents(group, name, description) {
-  const box = modal(name + ' · Bản tin trong 24 giờ', [
-    description,
-    'Theo giờ Việt Nam (UTC+7). Chỉ hiển thị tin xác nhận hoàn tất đầu tiên sau mỗi sự kiện.',
-  ]);
+function showEvents(group, key) {
+  const box = modal(t('eventDetails', { name: t(key) }), [t(key + 'Info'), t('firstOnly')]);
   const list = add(box, 'div', null, 'event-list');
   for (const item of group.items) {
     const entry = add(list, 'div');
-    const translated = Object.hasOwn(window.eventTitlesVi || {}, item.name) && window.eventTitlesVi[item.name];
-    const title = translated || item.name;
+    const translated =
+      i18n.lang === 'vi' &&
+      Object.hasOwn(window.eventTitlesVi || {}, item.name) &&
+      window.eventTitlesVi[item.name];
+    const title = holidays.has(item.name) ? t(holidays.get(item.name)) : translated || item.name;
     const heading = item.url ? link(entry, title, item.url) : add(entry, 'b', title);
     if (translated) {
       const original = add(entry, 'details');
-      add(original, 'summary', 'Xem tiêu đề gốc');
+      add(original, 'summary', t('originalTitle'));
       add(original, 'p', item.name).lang = 'en';
-    } else if (item.url) {
+    } else if (item.url && i18n.lang === 'vi') {
       heading.lang = 'en';
-      add(entry, 'small', 'Tiêu đề gốc (tiếng Anh)');
+      add(entry, 'small', t('englishTitle'));
     }
     const line = add(entry, 'div');
     add(line, 'time', stamp(item.time)).dateTime = item.time;
-    if (item.reset) link(line, 'Đã reset lúc ' + stamp(item.reset), item.link);
-    else add(line, 'span', item.pending ? 'Đang theo dõi' : 'Chưa ghi nhận hoàn tất');
+    if (item.reset) link(line, t('resetAt', { when: timeOnDate(item.reset) }), item.link);
+    else add(line, 'span', t(item.pending ? 'pending' : 'unconfirmed'));
   }
-  if (!group.items.length) add(list, 'p', 'Kho lưu trữ chưa có sự kiện thuộc nhóm này.');
+  if (!group.items.length) add(list, 'p', t('noCategory'));
 }
 
 function renderEvents(eventData) {
+  $('groups').replaceChildren();
   $('method').onclick = () =>
-    modal('Cách thống kê', [
-      'Chỉ tính các sự kiện trong kho lưu trữ đã qua đủ 24 giờ. Một sự kiện được tính là có reset nếu có ít nhất một bản tin xác nhận Codex đã reset trong 24 giờ sau đó.',
-      ...categories.map(([, name, description]) => name + ' · ' + description),
-      'Phạm vi dữ liệu của từng nguồn khác nhau. Tin có thể đến chậm hoặc bị thiếu. Một tin hoàn tất có thể ứng với nhiều sự kiện. Nhóm có dưới 10 sự kiện đã theo dõi đủ 24 giờ được đánh dấu là mẫu nhỏ.',
+    modal(t('method'), [
+      t('methodIntro'),
+      ...categories.map((key) => t(key) + ' · ' + t(key + 'Info')),
+      t('methodNote'),
     ]);
-  for (const [key, name, description] of categories) {
+  for (const key of categories) {
     const group = eventData?.[key];
     const btn = add($('groups'), 'button', null, 'panel ' + key);
     const top = add(btn, 'span', null, 'group-title');
     add(top, 'i').innerHTML = icon(key);
-    add(top, 'b', name);
+    add(top, 'b', t(key));
     if (group) add(top, 'i').innerHTML = icon('right');
     const value = group?.total ? Number(((group.hits / group.total) * 100).toFixed(1)) : null;
     const metric = add(btn, 'span', null, 'group-metric');
-    add(metric, 'strong', value === null ? '—' : value.toLocaleString('vi-VN') + '%');
-    if (group?.total && group.total < 10) add(metric, 'small', 'Mẫu nhỏ');
+    add(metric, 'strong', value === null ? '—' : i18n.number(value) + '%');
+    if (group?.total && group.total < 10) add(metric, 'small', t('smallSample'));
     const ring = add(btn, 'span', null, 'ring');
     ring.style.background = 'conic-gradient(var(--accent) ' + (value || 0) + '%, var(--track) 0)';
     if (!group) {
-      add(btn, 'span', 'Chưa có dữ liệu');
+      add(btn, 'span', t('noData'));
       btn.disabled = true;
       continue;
     }
-    const caption = group.items.length ? 'Chưa đủ 24 giờ theo dõi' : 'Chưa có sự kiện';
-    add(btn, 'span', group.total ? group.hits + '/' + group.total + ' sự kiện có reset' : caption);
+    const caption = t(group.items.length ? 'incomplete' : 'noEvents');
+    add(btn, 'span', group.total ? t('eventCount', group) : caption);
     const pending = group.items.length - group.total;
-    if (pending) add(btn, 'span', pending + ' sự kiện đang theo dõi');
-    btn.title = 'Xem chi tiết';
+    if (pending) add(btn, 'span', t(pending === 1 ? 'pendingOne' : 'pendingMany', { count: pending }));
+    btn.title = t('details');
     btn.setAttribute('aria-haspopup', 'dialog');
-    btn.onclick = () => showEvents(group, name, description);
+    btn.onclick = () => showEvents(group, key);
   }
 }
 
@@ -478,8 +480,12 @@ if (
       (row.deadline && !Number.isFinite(Date.parse(row.deadline))),
   )
 ) {
-  $('updated').textContent = 'Không tải được dữ liệu.';
-  $('health').textContent = 'Dữ liệu không khả dụng';
+  function unavailable() {
+    $('updated').textContent = t('failedLoad');
+    $('health').textContent = t('unavailableStatus');
+  }
+  unavailable();
+  i18n.onChange(unavailable);
   $('status').classList.add('warn');
   $('unavailable').hidden = false;
   $('sources').disabled = $('explain').disabled = true;
@@ -489,5 +495,9 @@ if (
   timeline(snapshot);
   renderResetHistory(snapshot);
   renderEvents(snapshot.events);
+  i18n.onChange(() => {
+    overview(snapshot);
+    renderEvents(snapshot.events);
+  });
   $('dashboard').hidden = false;
 }

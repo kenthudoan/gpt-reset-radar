@@ -1,5 +1,6 @@
 from datetime import datetime, timedelta
 import unittest
+from unittest.mock import patch
 
 from monitor import ARCHIVE, Post, UTC, digest
 
@@ -18,6 +19,7 @@ def sample(count, days=20):
 
 
 class ThresholdTests(unittest.TestCase):
+    @patch.dict("os.environ", RADAR_MAIL_LANG="vi")
     def test_exact_threshold_without_posts(self):
         pending, subject, body, html = digest([], {}, NOW, sample(14))
         self.assertEqual(len(pending), 1)

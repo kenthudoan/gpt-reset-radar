@@ -252,7 +252,9 @@ def main():
     args = parser.parse_args()
     if args.test_mail:
         try:
-            send("[Reset Radar] Email kiểm tra", "Kênh gửi email đã hoạt động. Đây là thư kiểm tra.")
+            from mail_i18n import MESSAGES, mail_language
+            msg = MESSAGES[mail_language()]
+            send("[Reset Radar] " + msg["test_title"], msg["test_body"])
         except smtplib.SMTPAuthenticationError as exc:
             print(f"::error::SMTP từ chối đăng nhập ({exc.smtp_code}); kiểm tra mật khẩu ứng dụng, cấu hình dịch vụ và giới hạn bảo mật")
             return 1

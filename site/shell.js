@@ -83,7 +83,7 @@
 
   const support = get('donate');
   const message = get('confirmation');
-  const reminder = message.textContent;
+  const { t } = i18n;
   const account = get('account');
   const copy = get('copy');
   if (typeof support.showModal === 'function') {
@@ -91,7 +91,7 @@
       (link) =>
         (link.onclick = (event) => {
           event.preventDefault();
-          message.textContent = reminder;
+          message.textContent = t('reminder');
           support.showModal();
         }),
     );
@@ -104,28 +104,29 @@
   copy.onclick = async () => {
     try {
       await navigator.clipboard.writeText(account.textContent);
-      message.textContent = 'Đã sao chép số tài khoản ' + account.textContent + '.';
+      message.textContent = t('copied', { account: account.textContent });
     } catch {
       const range = document.createRange();
       range.selectNodeContents(account);
       const selection = window.getSelection();
       selection.removeAllRanges();
       selection.addRange(range);
-      message.textContent = 'Đã chọn số tài khoản. Hãy dùng lệnh Sao chép trên thiết bị.';
+      message.textContent = t('manualCopy');
     }
   };
   get('qr').onerror = () => {
     get('qr').hidden = true;
     support.querySelector('a[download]').hidden = true;
-    support.querySelector('p').textContent =
-      'Không tải được mã VietQR. Bạn có thể sao chép số tài khoản bên dưới.';
+    const prompt = support.querySelector('p');
+    prompt.dataset.i18n = 'qrError';
+    prompt.textContent = t('qrError');
   };
   if (get('qr').complete && !get('qr').naturalWidth) get('qr').onerror();
 
   get('retry').onclick = () => get('refresh').click();
   get('refresh').onclick = () => {
     get('refresh').disabled = true;
-    get('health').textContent = 'Đang tải lại dữ liệu…';
+    get('health').textContent = t('reloading');
     location.reload();
   };
 })();

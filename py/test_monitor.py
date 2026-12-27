@@ -38,6 +38,7 @@ class MonitorTests(unittest.TestCase):
             with self.subTest(text=text):
                 self.assertIsNone(app.match(post(text)))
 
+    @patch.dict("os.environ", RADAR_MAIL_LANG="vi")
     def test_dedup_and_update(self):
         plan = post("We'll reset limits tomorrow at 8 PM PT.")
         pending, _, body, _ = app.digest([plan, plan], {}, NOW)
