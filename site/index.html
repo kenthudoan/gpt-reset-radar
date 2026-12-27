@@ -9,17 +9,19 @@
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('radar-theme') || 'light' } catch {}</script>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script src="locales/vi.js?v=4" defer></script>
-  <script src="locales/en.js?v=4" defer></script>
-  <script src="i18n.js?v=4" defer></script>
-  <script src="shell.js?v=4" defer></script>
-  <script src="events-vi.js?v=4" defer></script>
+  <link rel="stylesheet" href="style.css?v=5">
+  <script src="locales/vi.js?v=5" defer></script>
+  <script src="locales/en.js?v=5" defer></script>
+  <script src="i18n.js?v=5" defer></script>
+  <script src="shell.js?v=5" defer></script>
+  <script src="events-vi.js?v=5" defer></script>
   <script src="data.js" defer></script>
-  <script src="app.js?v=4" defer></script>
-  <script src="updates.js?v=4" defer></script>
-  <script src="alerts.js?v=4" defer></script>
-  <script src="sync.js?v=4" defer></script>
+  <script src="app.js?v=5" defer></script>
+  <script src="updates.js?v=5" defer></script>
+  <script src="alerts.js?v=5" defer></script>
+  <script src="sync.js?v=5" defer></script>
+  <script src="subscriptions-config.js?v=5" defer></script>
+  <script src="subscriptions.js?v=5" defer></script>
 </head>
 <body>
   <a class="skip" href="#tong-quan" data-i18n="skip">Đến nội dung chính</a>
@@ -35,6 +37,7 @@
       <a href="#lich"><i data-icon="calendar"></i><span data-i18n="calendar">Lịch đặt lại</span></a>
       <a href="#su-kien"><i data-icon="layers"></i><span data-i18n="events">Sự kiện</span></a>
       <a href="#ban-tin"><i data-icon="news"></i><span data-i18n="news">Bản tin</span><span class="count" id="total"></span></a>
+      <button class="subscribe-open" hidden aria-haspopup="dialog" aria-controls="signup"><i data-icon="mail"></i><span data-i18n="mailMenu"></span></button>
       <h2 data-i18n="resources">Tài nguyên</h2>
       <button id="sources" aria-haspopup="dialog"><i data-icon="database"></i><span data-i18n="sources">Nguồn dữ liệu</span></button>
       <button id="explain" aria-haspopup="dialog"><i data-icon="book"></i><span data-i18n="explain">Cách tính tỷ lệ</span></button>
@@ -177,6 +180,30 @@
   </main>
 
   <button id="toast" class="panel" hidden aria-haspopup="dialog"><i data-icon="bell"></i><span></span></button>
+  <dialog id="signup" aria-labelledby="signup-title">
+    <form method="dialog"><button class="square" data-i18n-aria-label="close"><i data-icon="close"></i></button></form>
+    <div class="mail-icon"><i data-icon="mail"></i></div>
+    <h2 id="signup-title" data-i18n="mailTitle"></h2>
+    <p data-i18n="mailIntro"></p>
+    <form id="signupForm" method="post" autocomplete="off">
+      <label for="subscriberEmail" data-i18n="mailAddress"></label>
+      <input type="email" id="subscriberEmail" autocomplete="email" placeholder="you@example.com" maxlength="254" required>
+      <input type="text" id="mailCompany" hidden tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label for="mailLang" data-i18n="mailLanguage"></label>
+      <select id="mailLang"><option value="vi">Tiếng Việt</option><option value="en">English</option></select>
+      <fieldset>
+        <legend data-i18n="mailTypes"></legend>
+        <label><input type="checkbox" value="1" checked><span data-i18n="mailPlan"></span></label>
+        <label><input type="checkbox" value="2" checked><span data-i18n="mailDone"></span></label>
+        <label><input type="checkbox" value="4"><span data-i18n="mailRate"></span></label>
+      </fieldset>
+      <label class="mail-consent"><input type="checkbox" id="mailConsent" required><span data-i18n="mailConsent"></span></label>
+      <div id="mailChallenge"></div>
+      <button id="subscribeSubmit" type="submit" class="primary" disabled data-i18n="mailSubmit"></button>
+    </form>
+    <p role="status" id="mailStatus"></p>
+    <button id="retryMail" data-i18n="retry" hidden></button>
+  </dialog>
   <dialog id="inbox" aria-labelledby="inboxTitle">
     <form method="dialog"><button class="square" data-i18n-aria-label="close"><i data-icon="close"></i></button></form>
     <h2 id="inboxTitle" data-i18n="inboxTitle">Trung tâm thông báo</h2>
@@ -190,6 +217,9 @@
     </div>
     <p id="permission" role="status"></p>
     <button id="testAlert" data-i18n="testAlert"></button>
+    <button class="subscribe-open" hidden aria-haspopup="dialog" aria-controls="signup">
+      <i data-icon="mail"></i><span data-i18n="mailMenu"></span><i data-icon="right"></i>
+    </button>
     <div class="inbox-head">
       <h3 data-i18n="recentAlerts"></h3>
       <button id="markAll" data-i18n="markAll"></button>

@@ -90,6 +90,8 @@ def build(posts, now, failures, feeds, match, outages, launches):
     run_id = os.getenv("GITHUB_RUN_ID", "")
     if trigger in {"push", "schedule", "workflow_dispatch"} and run_id.isdecimal():
         data["workflow"] = {"trigger": trigger, "id": run_id}
+        if os.getenv("MODE") == "publish":
+            data["workflow"]["publishOnly"] = True
     if not data["activePlan"] and data["probability"] is not None and data["probability"] >= THRESHOLD:
         data["rateRound"] = next((r["time"] for r in rows if r["done"]), "initial")
     data["events"] = analyze_events(rows, now, outages, launches)

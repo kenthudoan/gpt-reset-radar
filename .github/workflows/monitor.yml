@@ -10,7 +10,7 @@ on:
       mode:
         description: Chế độ chạy
         type: choice
-        options: [preview, test-mail, send, briefing]
+        options: [preview, test-mail, send, briefing, publish]
         default: preview
 
 permissions:
@@ -34,11 +34,23 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - uses: actions/setup-node@v6
+        if: github.event_name == 'push'
+        with:
+          node-version: '24'
+      - name: Kiểm tra dịch vụ đăng ký với SMTP mô phỏng
+        if: github.event_name == 'push'
+        run: node --test subscriptions/tests/*.test.js
       - run: |
           python -m pip install -r py/requirements.txt
           python -m unittest discover -s py -v
           node --check site/app.js
+          node --check site/subscriptions.js
           node tests/dashboard.test.cjs
+      - name: Cấu hình địa chỉ đăng ký công khai
+        env:
+          SUBSCRIPTIONS_URL: ${{ vars.SUBSCRIPTIONS_URL }}
+        run: python py/configure_subscriptions.py
       - name: Đọc lịch sử gửi thông báo
         if: env.MODE != 'test-mail'
         run: |
@@ -77,6 +89,9 @@ jobs:
             preview) python py/monitor.py ;;
             briefing) python py/monitor.py --briefing ;;
             test-mail) python py/monitor.py --test-mail ;;
+            publish)
+              rm -f site/data.js
+              python py/monitor.py --site ;;
             send)
               rm -f site/data.js
               if [[ "$GITHUB_EVENT_NAME" == push ]]; then
@@ -106,7 +121,7 @@ jobs:
 
       - uses: actions/upload-pages-artifact@v3
         id: upload
-        if: always() && steps.collect.outcome != 'skipped' && env.MODE == 'send' && hashFiles('site/data.js') != '' && hashFiles('site/index.html') != ''
+        if: always() && steps.collect.outcome != 'skipped' && (env.MODE == 'send' || env.MODE == 'publish') && hashFiles('site/data.js') != '' && hashFiles('site/index.html') != ''
         with:
           path: site
 

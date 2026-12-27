@@ -55,7 +55,7 @@ Dữ liệu về các đợt đặt lại hạn mức chủ yếu từ [Retro AI
 
 1. Fork repository (nhánh mặc định `master`). Vào **Actions** và bật workflow nếu GitHub đang tắt workflow trên fork.
 2. Mở **Settings → Pages → Build and deployment**, chọn **GitHub Actions**.
-3. Vào **Actions → Theo dõi reset GPT → Run workflow**, chọn `send`. Nếu không cấu hình email, hệ thống chỉ thu thập và xuất bản bảng theo dõi.
+3. Vào **Actions → Theo dõi reset GPT → Run workflow**, chọn `send`. Nếu không cấu hình email riêng, GitHub Actions vẫn thu thập và xuất bản dữ liệu cho trang và dịch vụ đăng ký.
 4. Nếu bạn dùng fork hoặc tên miền khác, đặt biến `RADAR_SITE_URL` thành URL bảng theo dõi của bạn để email dẫn đúng trang.
 
 Chỉ thư mục `site/` được xuất bản. Không đặt mã truy cập, mật khẩu hoặc thông tin riêng tư ở đó. Phần ủng hộ dùng mã VietQR tĩnh cho tài khoản Techcombank **397983** của bản Việt Nam. Người ủng hộ tự nhập số tiền. Nếu tạo bản sao, hãy thay đồng thời thông tin trong `site/index.html` và mã `site/vietqr.png`, rồi quét để kiểm tra người nhận.
@@ -68,8 +68,15 @@ Lịch tự động dùng biểu thức `17,47 * * * *` với 48 lượt dự ki
 | `test-mail` | Gửi một email kiểm tra. |
 | `send` | Thu thập, xuất bản và gửi cảnh báo mới nếu email đã cấu hình. |
 | `briefing` | Gửi lại bản tin 72 giờ qua theo yêu cầu, không thay đổi trạng thái chống trùng tự động. |
+| `publish` | Cập nhật trang và cấu hình đăng ký, không kích hoạt gửi email. |
 
-### Cấu hình email (tùy chọn)
+### Cho người dùng đăng ký nhận cảnh báo
+
+Mở [hướng dẫn bật đăng ký và quản trị](subscriptions/README.md) để triển khai Cloudflare Worker, D1 và Gmail. Người dùng có thể chọn loại tin, tiếng Việt hoặc tiếng Anh, xác minh email và tự hủy. Danh sách nằm trong D1. GitHub Pages chỉ cần biến công khai `SUBSCRIPTIONS_URL`. Khi chưa đặt biến này, trang ẩn nút đăng ký.
+
+### Email riêng cho chủ dự án (tùy chọn)
+
+Các biến dưới đây thuộc luồng gửi trực tiếp của GitHub Actions. Dịch vụ đăng ký có cấu hình riêng trên Cloudflare và hoạt động cả khi bỏ trống các biến này. Không đưa danh sách người đăng ký vào `MAIL_TO`.
 
 Vào **Settings → Secrets and variables → Actions → Secrets**. Không đưa thông tin xác thực vào mã nguồn. Chỉ cần xem bảng theo dõi thì bỏ qua bước này.
 
