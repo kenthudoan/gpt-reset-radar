@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
-const source = ['events-vi.js', 'app.js']
+const source = ['locales/vi.js', 'locales/en.js', 'i18n.js', 'events-vi.js', 'app.js']
   .map((file) => fs.readFileSync(path.join(root, 'site', file), 'utf8'))
   .join('\n');
 new Function(fs.readFileSync(path.join(root, 'site/shell.js'), 'utf8'));
@@ -13,7 +13,7 @@ assert(Array.isArray(published.rows), 'published snapshot rows');
 assert.equal(published.timezone, 'Asia/Ho_Chi_Minh');
 // Frozen display fixture: regression tests are independent of regenerated live data.
 const data = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures/dashboard.json'), 'utf8'));
-function smoke(source, snapshot, clock) {
+function smoke(source, snapshot, clock, lang = 'vi') {
   class Element {
     constructor(tag = 'div') {
       this.tagName = tag;
@@ -63,6 +63,7 @@ function smoke(source, snapshot, clock) {
   };
   const dialog = new Element('dialog');
   const document = {
+    documentElement: {},
     getElementById: get,
     createElement: (tag) => new Element(tag),
     querySelectorAll: (q) => (q === '[data-filter]' ? filters : []),
@@ -73,14 +74,19 @@ function smoke(source, snapshot, clock) {
       return clock;
     }
   }
-  const window = { snapshot };
-  new Function('document', 'window', 'location', 'Date', source)(document, window, { reload() {} }, FrozenDate);
-  return { get, filters, dialog };
+  const window = { snapshot, location: new URL('https://example.org/?lang=' + lang) };
+  const i18n = new Function('document', 'window', 'location', 'Date', source + '\nreturn i18n;')(
+    document,
+    window,
+    { reload() {} },
+    FrozenDate,
+  );
+  return { get, filters, dialog, i18n, document, messages: window.radarMessages };
 }
 function verify(source, data) {
   const r = smoke(source, data, Date.parse(data.updated) + 1000);
   assert(r.get('updated').textContent.includes('26/12/2026 16:33'), 'ICT timestamp');
-  assert(r.get('summary').textContent.includes('27/12/2026 07:00'), 'deadline');
+  assert(r.get('summary').textContent.includes('07:00 ngày 27/12/2026'), 'deadline');
   assert(r.get('rate').innerHTML.includes('72'), 'historical percentage');
   assert(r.get('month').textContent === 'Tháng 12/2026', 'calendar month');
   assert(r.get('posts').children.length === 6, 'initial feed');
@@ -101,9 +107,9 @@ function verify(source, data) {
   assert(r.dialog.open && r.get('modal').children[0].textContent === 'Nguồn dữ liệu', 'source modal');
   r.get('groups').children[0].onclick();
   assert(r.get('modal').children[0].textContent.includes('Sự cố dịch vụ'), 'event modal');
-  assert(r.get('readout').textContent.includes('/7 ngày reset'), 'rolling chart');
+  assert(r.get('readout').textContent.includes('/7 ngày có đặt lại hạn mức'), 'rolling chart');
   const expired = smoke(source, data, Date.parse('2026-12-27T01:00:00Z'));
-  assert(expired.get('summary').textContent === 'Mốc reset dự kiến đã qua', 'expired forecast');
+  assert(expired.get('summary').textContent === 'Đã qua thời điểm dự kiến', 'expired forecast');
   const empty = smoke(
     source,
     {
@@ -181,3 +187,64 @@ function verify(source, data) {
   return 34;
 }
 console.log('Dashboard smoke checks passed: ' + verify(source, data));
+
+function verifyLanguages() {
+  const now = Date.parse(data.updated);
+  const r = smoke(source, data, now, 'en');
+  const { vi, en } = r.messages;
+  const fields = (s) => (s.match(/\{\w+\}/g) || []).sort();
+  assert.deepEqual(Object.keys(vi).sort(), Object.keys(en).sort());
+  for (const key in vi) {
+    assert(vi[key].trim() && en[key].trim(), key);
+    assert.deepEqual(fields(vi[key]), fields(en[key]), key);
+  }
+  const html = fs.readFileSync(path.join(root, 'site/index.html'), 'utf8');
+  for (const [, key] of html.matchAll(/data-i18n(?:-[\w-]+)?="(\w+)"/g)) {
+    assert(Object.hasOwn(vi, key), 'Missing HTML translation: ' + key);
+  }
+  assert.equal(smoke(source, data, now, 'constructor').i18n.lang, 'vi');
+  assert.equal(r.document.documentElement.lang, 'en');
+  assert.equal(r.get('updated').textContent, '26 Dec 2026 16:33');
+  assert.match(r.get('summary').textContent, /Second reset expected by 07:00 on 27 Dec 2026/);
+  assert.equal(r.get('month').textContent, 'Dec 2026');
+  assert.equal(r.i18n.posts(1), '1 update');
+  assert.equal(r.i18n.posts(2), '2 updates');
+  assert.equal(r.i18n.number(12.5), '12.5');
+  assert.equal(r.get('posts').children[0].children[1].children[2].textContent, data.rows[0].quote);
+  r.get('sources').onclick();
+  assert.equal(r.get('modal').children[0].textContent, 'Data sources');
+  assert(r.get('modal').children[2].children.some((li) => li.textContent === 'OpenAI News'));
+  r.get('groups').children[1].onclick();
+  assert.equal(r.get('modal').children.at(-1).children[0].children[0].textContent, 'Christmas');
+  r.get('period').value = '30';
+  r.get('period').onchange();
+  r.get('cursor').value = '0';
+  r.get('cursor').oninput();
+  r.get('prev').onclick();
+  r.get('more').onclick();
+  r.i18n.select('vi');
+  assert.equal(r.document.documentElement.lang, 'vi');
+  assert.equal(r.get('month').textContent, 'Tháng 11/2026');
+  assert.equal(r.get('posts').children.length, 12);
+  assert.equal(r.get('cursor').max, 29);
+  assert.match(r.get('cursor').attrs['aria-valuetext'], /^27\/11/);
+  r.get('next').onclick();
+  const day26 = () => r.get('days').children.find((e) => e.tagName === 'button' && e.textContent === '26');
+  day26().onclick();
+  r.filters[2].onclick();
+  const count = r.get('posts').children.length;
+  r.i18n.select('en');
+  assert.equal(r.get('groups').children.length, 3);
+  assert.equal(r.get('period').children.length, 2);
+  assert.equal(day26().attrs['aria-pressed'], 'true');
+  assert.equal(r.filters[2].attrs['aria-pressed'], 'true');
+  assert.equal(r.get('posts').children.length, count);
+  assert.match(r.get('results').textContent, /26 Dec 2026/);
+  assert.match(r.get('cursor').attrs['aria-valuetext'], /^27 Nov/);
+  const no = smoke(source, undefined, now, 'en');
+  assert.equal(no.get('health').textContent, 'Data unavailable');
+  no.i18n.select('vi');
+  assert.equal(no.get('health').textContent, 'Dữ liệu không khả dụng');
+  console.log('Bilingual checks passed for ' + Object.keys(vi).length + ' messages per language');
+}
+verifyLanguages();

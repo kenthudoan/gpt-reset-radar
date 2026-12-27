@@ -59,6 +59,7 @@ jobs:
           MAIL_FROM: ${{ secrets.MAIL_FROM }}
           MAIL_TO: ${{ secrets.MAIL_TO }}
           X_ACCOUNTS: ${{ vars.X_ACCOUNTS }}
+          RADAR_MAIL_LANG: ${{ vars.RADAR_MAIL_LANG }}
           RADAR_SITE_URL: ${{ vars.RADAR_SITE_URL }}
         run: |
           case "$MODE" in

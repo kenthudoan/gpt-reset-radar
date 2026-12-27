@@ -9,7 +9,7 @@
       "plan": true,
       "done": true,
       "archive": true,
-      "quoteVi": "Đợt reset đầu tiên cơ bản đã được áp dụng. Đợt 2 dự kiến chậm nhất 16:00 PST ngày mai. Chúc mọi người kỳ nghỉ vui vẻ!",
+      "quoteVi": "Đợt đặt lại hạn mức đầu tiên gần như đã hoàn tất. Đợt hai dự kiến diễn ra chậm nhất lúc 16:00 ngày mai (PST). Chúc mọi người có kỳ nghỉ vui vẻ!",
       "deadline": "2026-12-27T07:00:00+07:00",
       "deadlineRelation": "by"
     },
@@ -21,7 +21,7 @@
       "plan": true,
       "done": false,
       "archive": true,
-      "quoteVi": "Reset sẽ được áp dụng trước 13:00 PST hôm nay. Chúc bạn một ngày tuyệt vời!",
+      "quoteVi": "Hạn mức sẽ được đặt lại trước 13:00 hôm nay (PST). Chúc bạn một ngày tuyệt vời!",
       "deadline": "2026-12-26T04:00:00+07:00",
       "deadlineRelation": "before"
     },
@@ -43,7 +43,7 @@
       "plan": true,
       "done": false,
       "archive": true,
-      "quoteVi": "Được rồi. Reset dự kiến chậm nhất 16:00 PST ngày mai. Chúc mừng GPT-6.3 Astra!",
+      "quoteVi": "Được rồi. Hạn mức dự kiến được đặt lại chậm nhất lúc 16:00 ngày mai (PST). Chúc mừng GPT-6.3 Astra!",
       "deadline": "2026-12-20T07:00:00+07:00",
       "deadlineRelation": "by"
     },
@@ -55,7 +55,7 @@
       "plan": false,
       "done": true,
       "archive": true,
-      "quoteVi": "Chúc mừng ngày ra mắt GPT-6.3 Astra. Reset đã được áp dụng."
+      "quoteVi": "Chúc mừng ngày ra mắt GPT-6.3 Astra. Hạn mức đã được đặt lại."
     },
     {
       "url": "https://x.com/thsottiaux/status/2131494304573215049",
@@ -65,7 +65,7 @@
       "plan": true,
       "done": false,
       "archive": true,
-      "quoteVi": "Một điều thú vị: mức sử dụng gấp 3 lần với GPT-6.3 Astra khiến các đợt reset có giá trị gấp 3 lần. Hôm nay cũng là sinh nhật lần thứ 11 của OpenAI…"
+      "quoteVi": "Khi hạn mức sử dụng GPT-6.3 Astra tăng gấp ba, mỗi lần đặt lại hạn mức cũng có giá trị gấp ba. Hôm nay còn là sinh nhật lần thứ 11 của OpenAI…"
     },
     {
       "url": "https://x.com/thsottiaux/status/2128395632465576043",
@@ -75,7 +75,7 @@
       "plan": false,
       "done": true,
       "archive": true,
-      "quoteVi": "Dot của tôi vừa xác nhận reset đã hoàn tất."
+      "quoteVi": "Dot của tôi vừa xác nhận đã đặt lại hạn mức xong."
     },
     {
       "url": "https://x.com/thsottiaux/status/2127987172976529572",
@@ -85,7 +85,7 @@
       "plan": true,
       "done": true,
       "archive": true,
-      "quoteVi": "Việc áp dụng mất nhiều thời gian hơn một chút, nhưng đã hoàn tất. Ngày mai sẽ reset tiếp; dự kiến chậm nhất cuối ngày…"
+      "quoteVi": "Lần này mất nhiều thời gian hơn một chút, nhưng đã xong. Ngày mai chúng tôi sẽ đặt lại hạn mức một lần nữa, chậm nhất là cuối ngày…"
     },
     {
       "url": "https://x.com/thsottiaux/status/2127647342405054646",
@@ -95,7 +95,7 @@
       "plan": true,
       "done": false,
       "archive": true,
-      "quoteVi": "Reset diện rộng vào khoảng 16:00 PST ngày mai. Chúng ta đã trở lại!"
+      "quoteVi": "Hạn mức sẽ được đặt lại trên diện rộng vào khoảng 16:00 ngày mai (PST). Chúng ta đã trở lại!"
     },
     {
       "url": "https://x.com/thsottiaux/status/2115330127886463244",
@@ -115,7 +115,7 @@
       "plan": true,
       "done": false,
       "archive": true,
-      "quoteVi": "Dự kiến được áp dụng chậm nhất nửa đêm PST."
+      "quoteVi": "Dự kiến hoàn tất chậm nhất vào nửa đêm theo giờ PST."
     },
     {
       "url": "https://x.com/thsottiaux/status/2114588174249071102",
@@ -125,7 +125,7 @@
       "plan": false,
       "done": true,
       "archive": true,
-      "quoteVi": "Ngày 21: Không biết điều gì sẽ xảy ra trong bảy ngày còn lại. Nhưng hôm nay có reset."
+      "quoteVi": "Ngày thứ 21. Không biết bảy ngày còn lại sẽ thế nào, nhưng hôm nay hạn mức sẽ được đặt lại."
     }
   ],
   "sources": {
@@ -189,7 +189,7 @@
   },
   "activePlan": true,
   "probability": 72,
-  "forecastTitle": "Reset đợt 2 dự kiến chậm nhất lúc 27/12/2026 07:00",
-  "forecastBasis": "@thsottiaux cho biết đợt 1 cơ bản đã hoàn tất và thông báo đợt 2.",
+  "forecastTitle": "Dự kiến đặt lại lần hai chậm nhất lúc 07:00 ngày 27/12/2026",
+  "forecastBasis": "@thsottiaux cho biết đợt đầu gần như đã hoàn tất và công bố lịch đợt hai.",
   "timezone": "Asia/Ho_Chi_Minh"
 }

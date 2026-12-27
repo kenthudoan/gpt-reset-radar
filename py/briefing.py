@@ -7,7 +7,9 @@ from zoneinfo import ZoneInfo
 
 from dashboard import analyze, collect_rows
 
-from localization import VIETNAM, DATE_TIME_FORMAT
+from localization import VIETNAM
+from mail_i18n import MESSAGES, dashboard_link, mail_language, source_name, timestamp
+
 SITE = os.getenv("RADAR_SITE_URL") or "https://kenthudoan.github.io/gpt-reset-radar/"
 
 
@@ -58,82 +60,76 @@ def percentage(stats, active):
     return (200*a+b)//(2*b) if b >= minimum else None
 
 
-def forecast(rows, now):
+def forecast(rows, now, lang="vi"):
+    msg = MESSAGES[lang]
     latest = next((r for r in rows if r["plan"] or r["done"]), None)
-    title = "Chưa có thời điểm reset tiếp theo"
-    basis = "Chưa ghi nhận thông báo reset còn hiệu lực."
+    title = msg["no_time"]
+    basis = msg["no_plan"]
     active = active_plan(rows, now)
     if latest:
-        posted = datetime.fromisoformat(latest["time"])
         timing = row_deadline(latest) if latest["plan"] else None
         if timing and timing[0] <= now:
-            active = False
-            basis = "Mốc dự kiến trước đó đã qua; hãy kiểm tra hạn mức cá nhân để xác nhận."
+            basis = msg["past"]
         elif active:
             second = "second reset" in latest["quote"].lower()
-            phase = "Reset đợt 2" if second else "Reset"
             if timing:
-                title = phase + " dự kiến " + {"by": "chậm nhất lúc ", "before": "trước ", "at": "lúc "}[timing[1]] + timing[0].strftime(DATE_TIME_FORMAT)
+                phase = msg["second" if second else "next"]
+                title = f"{phase} {msg[timing[1]]} {timestamp(timing[0], lang, deadline=True)}"
             else:
-                title = "Đã có thông báo; xem bài đăng gốc để biết thời điểm cụ thể"
-            by = latest["source"].split("dẫn lại ")[-1]
-            if second and latest["done"]:
-                basis = by + " cho biết đợt 1 cơ bản đã hoàn tất và thông báo đợt 2."
-            else:
-                basis = by + " đã thông báo reset; thời điểm và phạm vi áp dụng theo bài đăng gốc."
+                title = msg["announced"]
+            by = source_name(latest["source"].split("dẫn lại ")[-1], lang)
+            basis = msg["second_basis" if second and latest["done"] else "plan_basis"].format(source=by)
         elif latest["done"] and not latest["plan"]:
-            basis = "Đã có thông báo hoàn tất; chưa thấy thông báo đợt tiếp theo."
+            basis = msg["completed"]
     stats = analyze(rows, now)
-    if active:
-        a, b = stats["hits"], stats["plans"]
-        note = f"Trong {b} thông báo đã theo dõi đủ 24 giờ, {a} có bản tin hoàn tất trong 24 giờ kể từ lúc đăng."
-        label = "Tỷ lệ reset trong 24 giờ sau thông báo"
+    hits, total = ((stats["hits"], stats["plans"]) if active else
+                   (stats["activeDays"], stats["days"]))
+    label = msg["plan_label" if active else "daily_label"]
+    if total:
+        note = msg["plan_note" if active else "daily_note"].format(hits=hits, total=total)
     else:
-        a, b = stats["activeDays"], stats["days"]
-        note = f"Trong {b} ngày trọn vẹn gần đây, có {a} ngày ghi nhận reset hoàn tất."
-        label = "Tần suất reset theo ngày"
-    if not b:
-        note = ("Chưa có thông báo nào được theo dõi đủ 24 giờ." if active else
-                "Chưa có dữ liệu của một ngày trọn vẹn.")
+        note = msg["no_plans" if active else "no_days"]
     value = percentage(stats, active)
-    rate = f"{value}%" if value is not None else "Chưa đủ mẫu"
+    rate = f"{value}%" if value is not None else msg["insufficient"]
     return title, basis, label, rate, note
 
 
 def compose(history, alerts, now, match, *, probability_only=False):
+    lang = mail_language()
+    msg = MESSAGES[lang]
     rows = collect_rows(history, match)
-    title, basis, label, rate, note = forecast(rows, now)
-    subject = f"[Reset Radar] {title} (giờ Việt Nam) · {label} {rate}"
-    stamp = now.astimezone(VIETNAM).strftime("%d/%m/%Y %H:%M")
-    caveat = "Tỷ lệ lịch sử chỉ để tham khảo, không bảo đảm hạn mức của từng tài khoản được reset đúng mốc dự kiến."
+    title, basis, label, rate, note = forecast(rows, now, lang)
+    subject = f"[Reset Radar] {title} ({msg['zone']}) · {label} {rate}"
+    stamp = timestamp(now, lang)
+    caveat = msg["caveat"]
     if probability_only:
-        title = "Cảnh báo tỷ lệ reset · Chưa có thông báo cụ thể"
-        subject = f"[Reset Radar] Tỷ lệ reset tham khảo {rate} · Chưa có thông báo cụ thể"
-        basis = f"Tần suất lịch sử đạt ngưỡng cảnh báo {THRESHOLD}%; chưa có thời điểm reset cụ thể."
-        caveat = "Tần suất lịch sử không dự báo thời điểm reset của từng tài khoản."
-    plain = [title + " (giờ Việt Nam)", basis, label + " " + rate, note, caveat, "Nguồn kiểm chứng"]
+        title = msg["threshold"].format(rate=rate)
+        subject = f"[Reset Radar] {title}"
+        basis = msg["threshold_basis"].format(threshold=THRESHOLD)
+        caveat = msg["threshold_caveat"]
+    plain = [f"{title} ({msg['zone']})", basis, label + " " + rate, note, caveat, msg["sources"]]
     blocks = []
     for post in alerts:
         row = next((r for r in rows if r["url"] == post.url), None)
         if not row:
             continue
-        time = post.date.astimezone(VIETNAM).strftime("%d/%m/%Y %H:%M")
-        source = time + " · " + row["source"]
+        source = timestamp(post.date, lang) + " · " + source_name(row["source"], lang)
         plain.append(source)
-        if row.get("quoteVi"):
+        translated = ""
+        if lang == "vi" and row.get("quoteVi"):
             plain.append("Diễn giải tiếng Việt: " + row["quoteVi"])
-        plain.extend(["Trích dẫn gốc: " + row["quote"], post.url])
-        translated = f'<p style="color:#191d34">{escape(row["quoteVi"])}</p>' if row.get("quoteVi") else ""
+            translated = f'<p style="color:#191d34">{escape(row["quoteVi"])}</p>'
+        plain.extend([msg["original"] + ": " + row["quote"], post.url])
         blocks.append(f"""<div style="border-top:1px solid #e4e6ef;padding:16px 0">
         <div style="color:#555e77;font-size:13px">{escape(source)}</div>
-        {translated}<p style="margin:6px 0;color:#555e77">Trích dẫn gốc: {escape(row['quote'])}</p>
-        <a href="{escape(post.url)}" style="color:#5638ca">Xem bài đăng gốc</a></div>""")
+        {translated}<p style="margin:6px 0;color:#555e77">{msg['original']}: <span lang="en">{escape(row['quote'])}</span></p>
+        <a href="{escape(post.url)}" style="color:#5638ca">{msg['read']}</a></div>""")
     if probability_only:
-        evidence = "Thống kê dựa trên bản tin reset Codex từ Retro AI Tracker. Nhiều lần reset trong cùng ngày chỉ tính một ngày; không tính lượt reset có thể tích lũy hoặc đổi riêng."
-        plain.append(evidence)
-        blocks.append(f'<p style="color:#555e77">{evidence}</p>')
-    plain.append(SITE)
-    html = f"""<!doctype html><html lang="vi"><head><meta charset="utf-8">
+        plain.append(msg["evidence"])
+        blocks.append(f'<p style="color:#555e77">{msg["evidence"]}</p>')
+    url = dashboard_link(SITE, lang)
+    plain.append(url)
+    html = f"""<!doctype html><html lang="{lang}"><head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{escape(subject)}</title></head>
     <body style="margin:0;background:#f6f7fc">
@@ -141,17 +137,17 @@ def compose(history, alerts, now, match, *, probability_only=False):
     <tr><td align="center" style="padding:24px 12px">
     <div style="max-width:600px;text-align:left;font:15px/1.6 'Segoe UI',Arial,sans-serif;color:#191d34;overflow-wrap:anywhere">
     <div style="color:#5638ca;font-size:22px;font-weight:bold">◎ Reset Radar</div>
-    <div style="color:#555e77;font-size:13px;margin:2px 0 16px">Theo dõi hạn mức GPT · {stamp} (UTC+7)</div>
+    <div style="color:#555e77;font-size:13px;margin:2px 0 16px">{msg['heading']} · {stamp} (UTC+7)</div>
     <div style="background:#5338c9;border-radius:18px;padding:20px;color:#fff">
-    <div style="color:#efecff;font-size:13px">Tình trạng reset · Giờ Việt Nam</div>
+    <div style="color:#efecff;font-size:13px">{msg['status']} · {msg['zone']}</div>
     <h1 style="font-size:22px;line-height:1.4;margin:8px 0">{escape(title)}</h1>
     <div>{escape(basis)}</div>
     <div style="border-top:1px solid #907fe0;margin-top:18px;padding-top:16px">{label}</div>
     <b style="display:block;font-size:36px;line-height:1.4;margin:4px 0">{rate}</b>
     <div style="font-size:14px">{note}</div></div>
     <div style="background:#fff;border:1px solid #e4e6ef;border-radius:18px;padding:18px 20px 4px;margin:16px 0">
-    <h2 style="font-size:18px;margin:0 0 12px">Nguồn kiểm chứng</h2>{''.join(blocks)}</div>
-    <a href="{escape(SITE)}" style="display:inline-block;background:#6042d6;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">Xem xu hướng và lịch reset</a>
+    <h2 style="font-size:18px;margin:0 0 12px">{msg['sources']}</h2>{''.join(blocks)}</div>
+    <a href="{escape(url)}" style="display:inline-block;background:#6042d6;color:#fff;padding:12px 18px;border-radius:10px;text-decoration:none;font-weight:bold">{msg['visit']}</a>
     <p style="color:#555e77;font-size:13px;margin:16px 0">{caveat}</p>
     </div></td></tr></table></body></html>"""
     return subject, "\n\n".join(plain), html
