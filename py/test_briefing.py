@@ -11,34 +11,34 @@ class BriefingTests(unittest.TestCase):
 
     def test_deadline(self):
         t, suffix = deadline(self.quote, self.posted)
-        self.assertEqual(t.isoformat(), "2026-12-27T08:00:00+08:00")
-        self.assertEqual(suffix, " 前")
+        self.assertEqual(t.isoformat(), "2026-12-27T07:00:00+07:00")
+        self.assertEqual(suffix, "by")
         self.assertIsNone(deadline("Tomorrow by 4pm", self.posted))
 
     def test_expired(self):
         row = dict(plan=True, done=True, time=self.posted.isoformat(),
                    archive=True, quote=self.quote, source="feed")
         title, _, label, _, _ = forecast([row], self.posted + timedelta(days=2))
-        self.assertIn("暂无", title)
-        self.assertIn("日常", label)
+        self.assertIn("Chưa có", title)
+        self.assertIn("Tần suất", label)
 
     def test_html(self):
-        post = Post("Retro AI Tracker 转引 @example", "https://example.org/test",
+        post = Post("Retro AI Tracker dẫn lại @example", "https://example.org/test",
                     self.posted, "Codex reset\nCompleted: “" + self.quote + " <script>”")
         subject, text, html = compose([post], [post], self.posted, match)
-        self.assertIn("08:00 前", subject)
-        self.assertIn("样本不足", text)
+        self.assertIn("chậm nhất lúc 27/12/2026 07:00", subject)
+        self.assertIn("Chưa đủ mẫu", text)
         self.assertNotIn("<script>", html)
         self.assertIn("&lt;script&gt;", html)
 
     def test_split_archive_announcement_and_duplicate(self):
         from monitor import digest
         posted = datetime(2026, 12, 27, 1, 21, tzinfo=timezone.utc)
-        announcement = Post("Retro AI Tracker 转引 @example", "https://x.com/example/status/123",
+        announcement = Post("Retro AI Tracker dẫn lại @example", "https://x.com/example/status/123",
                             posted, "Codex reset announced\nAnnounced: “Plus reset done. Tomorrow there is another one. Lands by 4pm PST.”")
         now = posted + timedelta(hours=1)
         pending, subject, _, _ = digest([announcement], {}, now)
         self.assertEqual(len(pending), 1)
-        self.assertIn("12 月 28 日 08:00 前", subject)
-        self.assertIn("样本不足", subject)
+        self.assertIn("chậm nhất lúc 28/12/2026 07:00", subject)
+        self.assertIn("Chưa đủ mẫu", subject)
         self.assertFalse(digest([announcement], pending, now)[0])

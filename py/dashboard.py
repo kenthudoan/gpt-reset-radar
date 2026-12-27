@@ -5,8 +5,10 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from events import analyze_events
+from localization import VIETNAM
 
 DAY = timedelta(days=1)
+QUOTE_TRANSLATIONS = json.loads(Path(__file__).with_name('quotes_vi.json').read_text('utf-8'))
 
 
 def archive_plan(body):
@@ -30,12 +32,23 @@ def record(post, match):
             return
     elif result:
         excerpt = result[1]
-        done = result[0] == "已宣布重置"
-        plan = result[0] == "重置预告"
+        done = result[0] == "done"
+        plan = result[0] == "plan"
     else:
         return
-    return dict(url=post.url, source=post.source, time=post.date.isoformat(),
-                quote=" ".join(excerpt.split()[:24]), plan=plan, done=done, archive=archive)
+    quote = " ".join(excerpt.split())
+    row = dict(url=post.url, source=post.source, time=post.date.isoformat(),
+               quote=" ".join(quote.split()[:24]), plan=plan, done=done, archive=archive)
+    if row["quote"] in QUOTE_TRANSLATIONS:
+        row["quoteVi"] = QUOTE_TRANSLATIONS[row["quote"]]
+    if plan:
+        # Extract the deadline before shortening the original excerpt for display.
+        from briefing import deadline
+        timing = deadline(quote, post.date)
+        if timing:
+            row["deadline"] = timing[0].isoformat()
+            row["deadlineRelation"] = timing[1]
+    return row
 
 
 def analyze(rows, now):
@@ -45,7 +58,7 @@ def analyze(rows, now):
     plans = {t for r, t in dates if r["plan"] and t <= now - DAY}
     hits = sum(any(t < end <= t + DAY for end in finishes) for t in plans)
     # Exclude the first (possibly incomplete) day and today.
-    zone = timezone(timedelta(hours=8))
+    zone = VIETNAM
     today = now.astimezone(zone).date()
     start = max(today - 60 * DAY, min((t.astimezone(zone).date() + DAY for _, t in dates), default=today))
     days = {t.astimezone(zone).date() for t in finishes}
@@ -69,6 +82,7 @@ def build(posts, now, failures, feeds, match, outages, launches):
     from briefing import forecast, active_plan, percentage
     data["activePlan"] = active_plan(rows, now)
     data["probability"] = percentage(data["stats"], data["activePlan"])
-    data["forecastTitle"] = forecast(rows, now)[0]
+    data["forecastTitle"], data["forecastBasis"], _, _, _ = forecast(rows, now)
+    data["timezone"] = "Asia/Ho_Chi_Minh"
     data["events"] = analyze_events(rows, now, outages, launches)
     (Path(__file__).resolve().parents[1] / "site/data.js").write_text("window.snapshot=" + json.dumps(data, ensure_ascii=False) + ";\n", "utf8")

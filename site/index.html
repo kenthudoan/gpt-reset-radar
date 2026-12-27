@@ -1,56 +1,56 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="vi">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="追踪 ChatGPT 和 Codex 额度重置公告，查看历史记录与事件后 24 小时的重置比例。">
+<meta name="description" content="Theo dõi thông báo reset hạn mức ChatGPT và Codex, lịch sử và tỷ lệ reset trong 24 giờ sau các sự kiện.">
 <link rel="icon" href="radar.svg">
-<title>Reset Radar · GPT 重置情报</title>
-<link rel="stylesheet" href="style.css?v=history1">
+<title>Reset Radar · Theo dõi hạn mức GPT</title>
+<link rel="stylesheet" href="style.css?v=vi1">
 <header><div class="wrap">
   <a class="brand" href="./"><img src="radar.svg" width="35" height="35" alt="">Reset Radar</a>
-  <nav><a href="#donate" id="support" aria-label="打赏支持"><i data-icon="heart"></i>打赏<span>支持</span></a><button id="sources"><i data-icon="database"></i>数据源</button><a href="https://github.com/Visuals-AI/gpt-reset-radar" target="_blank" rel="noopener"><i data-icon="git"></i>GitHub</a></nav>
+  <nav><a href="#donate" id="support" aria-label="Ủng hộ tác giả"><i data-icon="heart"></i>Ủng hộ</a><button id="sources"><i data-icon="database"></i>Nguồn dữ liệu</button><a href="https://github.com/kenthudoan/gpt-reset-radar" target="_blank" rel="noopener"><i data-icon="git"></i>GitHub</a></nav>
 </div></header>
 <main class="wrap">
-  <div class="heading"><h1>GPT 重置情报</h1><div class="status"><span id="updated"></span><button id="refresh" title="重新载入数据" aria-label="重新载入数据"><i data-icon="refresh"></i></button></div></div>
+  <div class="heading"><h1>Theo dõi hạn mức GPT</h1><div class="status"><span id="updated"></span><button id="refresh" title="Tải lại dữ liệu" aria-label="Tải lại dữ liệu"><i data-icon="refresh"></i></button></div></div>
   <div class="grid">
     <section class="hero">
       <div class="trend" hidden>
-        <div class="row"><b>重置趋势</b><output id="readout"></output></div>
-        <svg id="history" viewBox="0 0 320 132" role="img" aria-label="截至各日，近七天有重置完成记录的天数"></svg>
-        <input type="range" id="cursor" min="0" aria-label="滑动查看近七天有重置记录的天数">
+        <div class="row"><b>Xu hướng reset</b><output id="readout"></output></div>
+        <svg id="history" viewBox="0 0 320 132" role="img" aria-label="Số ngày ghi nhận reset trong 7 ngày tính đến mỗi mốc"></svg>
+        <input type="range" id="cursor" min="0" aria-label="Trượt để xem số ngày ghi nhận reset trong 7 ngày">
         <div class="row" id="dates"></div>
       </div>
-      <button class="label" id="why">重置概率参考<i data-icon="info"></i></button>
+      <button class="label" id="why">Tỷ lệ reset tham khảo<i data-icon="info"></i></button>
       <div class="metric"><strong id="rate"></strong><span id="badge"></span></div>
       <div id="basis"></div>
       <div class="signal"><i data-icon="radio"></i><div><b id="summary"></b><p id="detail"></p></div></div>
     </section>
     <section class="calendar">
-      <div class="row"><h2>重置日历</h2><div class="month"><button id="prev" aria-label="上个月">‹</button><b id="month"></b><button id="next" aria-label="下个月">›</button></div></div>
+      <div class="row"><h2>Lịch reset</h2><div class="month"><button id="prev" aria-label="Tháng trước">‹</button><b id="month"></b><button id="next" aria-label="Tháng sau">›</button></div></div>
       <div id="days"></div>
-      <div class="legend"><span><em></em>重置预告</span><span><em class="done"></em>已重置</span></div>
+      <div class="legend"><span><em></em>Thông báo reset</span><span><em class="done"></em>Đã reset</span></div>
     </section>
   </div>
   <section class="events">
-    <div class="row"><h2>事件后 24 小时重置概率</h2><button id="method">统计口径 <i data-icon="info"></i></button></div>
+    <div class="row"><h2>Tỷ lệ reset trong 24 giờ sau sự kiện</h2><button id="method">Cách thống kê <i data-icon="info"></i></button></div>
     <div id="groups"></div>
-    <p>按完成消息的发布时间统计。事件可能重叠，历史比例不代表因果关系。</p>
+    <p>Thống kê theo thời điểm đăng tin hoàn tất. Các sự kiện có thể trùng cửa sổ quan sát; tỷ lệ lịch sử không chứng minh quan hệ nhân quả.</p>
   </section>
   <section class="feed">
-    <div class="row"><h2>情报动态 <small id="count"></small></h2><div class="tabs"><button data-filter="all">全部</button><button data-filter="plan">重置预告</button><button data-filter="done">已重置</button></div></div>
+    <div class="row"><h2>Bản tin reset <small id="count"></small></h2><div class="tabs"><button data-filter="all">Tất cả</button><button data-filter="plan">Thông báo reset</button><button data-filter="done">Đã reset</button></div></div>
     <button id="clear" hidden></button>
-    <div id="posts"></div><button id="more">加载更多 ↓</button>
+    <div id="posts"></div><button id="more">Xem thêm ↓</button>
   </section>
-  <footer>北京时间 UTC+8　·　每 3 小时采集一次　·　非 OpenAI 官方站点</footer>
+  <footer>Giờ Việt Nam (UTC+7) · Thu thập mỗi 3 giờ · Không phải trang chính thức của OpenAI · <a href="https://github.com/Visuals-AI/gpt-reset-radar" target="_blank" rel="noopener">Dự án gốc: Visuals-AI</a></footer>
 </main>
-<dialog><form method="dialog"><button aria-label="关闭">×</button></form><div id="modal"></div></dialog>
+<dialog><form method="dialog"><button aria-label="Đóng">×</button></form><div id="modal"></div></dialog>
 <dialog id="donate" aria-labelledby="donate-title">
-  <a id="dismiss" href="#" aria-label="关闭打赏">×</a>
-  <h2 id="donate-title">打赏支持</h2>
-  <p>感谢支持 Reset Radar！请用对应应用扫码。</p>
+  <a id="dismiss" href="#" aria-label="Đóng phần ủng hộ">×</a>
+  <h2 id="donate-title">Ủng hộ tác giả</h2>
+  <p>Mã QR dưới đây thuộc tác giả dự án gốc. Cảm ơn bạn đã ủng hộ Reset Radar!</p>
   <div class="donations">
-    <div><b>微信</b><img src="wechat.png" alt="微信打赏码" width="200" height="200"></div>
-    <div><b>支付宝</b><img src="alipay.png" alt="支付宝打赏码" width="200" height="200"></div>
+    <div><b>WeChat Pay</b><img src="wechat.png" alt="Mã QR WeChat Pay của tác giả" width="200" height="200"></div>
+    <div><b>Alipay</b><img src="alipay.png" alt="Mã QR Alipay của tác giả" width="200" height="200"></div>
   </div>
 </dialog>
 <script>
@@ -69,5 +69,5 @@
     })
   }
 </script>
-<script src="data.js" defer></script><script src="app.js?v=history1" defer></script>
+<script src="data.js" defer></script><script src="app.js?v=vi1" defer></script>
 </html>

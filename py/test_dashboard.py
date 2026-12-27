@@ -17,7 +17,7 @@ class DashboardTests(unittest.TestCase):
 
     def test_combined_announcement(self):
         def parse(text):
-            return record(Post("Retro AI Tracker 转引 @thsottiaux", "https://x.com/test",
+            return record(Post("Retro AI Tracker dẫn lại @thsottiaux", "https://x.com/test",
                                datetime.now(timezone.utc), text), match)
         combined = parse("Codex reset\nCompleted: “Second reset landing tomorrow by 4pm PST.”")
         self.assertTrue(combined["plan"] and combined["done"])

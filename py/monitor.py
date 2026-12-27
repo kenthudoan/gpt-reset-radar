@@ -20,14 +20,13 @@ from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
 UTC = timezone.utc
-BEIJING = timezone(timedelta(hours=8))
 ARCHIVE = "Retro AI Tracker"
 FEEDS = {
     ARCHIVE: "https://retroaitracker.com/resets/rss.xml",
-    "OpenAI 新闻": "https://openai.com/news/rss.xml",
-    "开发者公告": "https://community.openai.com/c/announcements/6.rss",
-    "ChatGPT / Codex 更新": "https://developers.openai.com/codex/changelog/rss.xml",
-    "OpenAI 状态": "https://status.openai.com/history.atom",
+    "Tin tức OpenAI": "https://openai.com/news/rss.xml",
+    "Thông báo nhà phát triển": "https://community.openai.com/c/announcements/6.rss",
+    "Cập nhật ChatGPT / Codex": "https://developers.openai.com/codex/changelog/rss.xml",
+    "Trạng thái OpenAI": "https://status.openai.com/history.atom",
 }
 ACCOUNTS = "OpenAI,OpenAIDevs,ChatGPTapp,sama,thsottiaux"
 
@@ -56,10 +55,10 @@ class PlainText(HTMLParser):
 def parse_feed(source, data, since):
     feed = feedparser.parse(data)
     if not feed.entries:
-        raise ValueError("订阅为空或格式错误")
+        raise ValueError("Nguồn tin trống hoặc sai định dạng")
     dated = 0
     for item in feed.entries:
-        timestamp = item.get("updated_parsed") or item.get("published_parsed")
+        timestamp = item.get("published_parsed") or item.get("updated_parsed")
         if not timestamp or not item.get("link"):
             continue
         dated += 1
@@ -79,11 +78,11 @@ def parse_feed(source, data, since):
             names = os.getenv("X_ACCOUNTS") or ACCOUNTS
             if name.lower() not in {n.strip().lower() for n in names.split(",")}:
                 continue
-            yield Post(f"{ARCHIVE} 转引 @{name}", f"https://x.com/{name}/status/{tweet_id}", date, text)
+            yield Post(f"{ARCHIVE} dẫn lại @{name}", f"https://x.com/{name}/status/{tweet_id}", date, text)
         else:
             yield Post(source, item.link, date, text)
     if not dated:
-        raise ValueError("订阅缺少日期或链接")
+        raise ValueError("Nguồn tin thiếu thời điểm hoặc liên kết")
 
 
 RESET = r"\b(?:reset(?:s|ting)?|refresh(?:ed|ing)?|replenish(?:ed|ing)?)\b"
@@ -111,23 +110,23 @@ def match(post):
         if "Banked reset:" in summary:
             return None
         if archive_plan(summary):
-            return "重置预告", summary[:1050], summary.lower()
+            return "plan", summary[:1050], summary.lower()
     for m in re.finditer(r"(?:[^.!?\n]|(?<=\d)\.(?=\d))+[.!?]?", body):
         line = " ".join(m.group().lower().replace("’", "'").split())
         short_plan = (post.source.startswith(("X @", ARCHIVE)) and
                       re.search(r"\breset (?:lands|landing|will land) (?:before|by|at|today|tomorrow|tonight)\b", line))
         if short_plan and not EXCLUDE.search(line):
-            return "重置预告", " ".join(body.split())[:1050], line
+            return "plan", " ".join(body.split())[:1050], line
         if EXCLUDE.search(line) or not re.search(RESET, line) or not SIGNAL.search(line):
             continue
         if not (re.search(LIMIT, line) or re.search(r"\b(?:full|global|codex) reset\b|\breset (?:for )?(?:everyone|everybody|all users)\b", line)):
             continue
         if re.search(r"\b(?:will|going to|scheduled|planning|plan to|tomorrow|tonight|reset at|we'll|about to)\b", line):
-            kind = "重置预告"
+            kind = "plan"
         elif re.search(r"\b(?:we(?:'ve| have)? (?:just )?reset|have been reset|has been reset|were reset|was reset)\b", line):
-            kind = "已宣布重置"
+            kind = "done"
         else:
-            kind = "重置线索"
+            kind = "clue"
         # Preserve the stated time and adjacent context, including relative dates.
         snippet = " ".join(body.split())
         pivot = " ".join(m.group().split())[:60]
@@ -166,7 +165,7 @@ def digest(posts, seen, now, history=None, *, manual=False):
     # Recover announcements sent before the threshold was introduced.
     for post in history:
         result = match(post)
-        if not result or result[0] == "已宣布重置":
+        if not result or result[0] == "done":
             continue
         if message_key(post, result[2]) not in seen:
             continue
@@ -187,7 +186,7 @@ def digest(posts, seen, now, history=None, *, manual=False):
         if not manual:
             if key in seen:
                 continue
-            if kind == "已宣布重置":
+            if kind == "done":
                 if previous_alert and post.date == boundary:
                     continue
             elif already_sent or (boundary and post.date < boundary):
@@ -208,15 +207,15 @@ def send(subject, body, html=None):
     sender = (env.get("MAIL_FROM") or user).strip()
     if host.lower() == "smtp.126.com" or user.lower().endswith("@126.com"):
         if host.lower() != "smtp.126.com":
-            print("::warning::126 邮箱与 SMTP_HOST 不匹配，自动使用网易 126 的 TLS 发信服务")
+            print("::warning::SMTP_HOST không khớp với hộp thư 126; dùng máy chủ TLS của NetEase 126")
             host, port = "smtp.126.com", 465
         if not re.fullmatch(r"[^@\s]+@126\.com", user, re.I):
-            raise ValueError("126 邮箱的 SMTP_USER 应填写完整邮箱地址")
+            raise ValueError("SMTP_USER của hộp thư 126 phải là địa chỉ email đầy đủ")
         if sender.lower() != user.lower():
-            raise ValueError("请核对 MAIL_FROM 与 SMTP_USER 是否为同一邮箱地址")
+            raise ValueError("Kiểm tra MAIL_FROM và SMTP_USER: hai địa chỉ phải giống nhau")
         if not password or any(ch.isspace() for ch in password):
-            raise ValueError("SMTP_PASSWORD 为空或含空白字符，请检查客户端授权码")
-        print("126 邮箱服务器、登录名格式与发件地址检查通过")
+            raise ValueError("SMTP_PASSWORD trống hoặc chứa khoảng trắng; kiểm tra mật khẩu ứng dụng")
+        print("Đã kiểm tra máy chủ 126, tên đăng nhập và địa chỉ người gửi")
     message = EmailMessage()
     message["Subject"] = subject
     message["From"] = sender
@@ -230,16 +229,16 @@ def send(subject, body, html=None):
         if port != 465:
             client.starttls(context=context)
         client.ehlo()
-        print("SMTP TLS 已连接，开始认证")
+        print("Đã kết nối SMTP qua TLS; bắt đầu xác thực")
         # Some providers require separate username and password challenges.
         if "LOGIN" in client.esmtp_features.get("auth", "").upper().split():
             client.user, client.password = user, password
             client.auth("LOGIN", client.auth_login, initial_response_ok=False)
         else:
             client.login(user, password, initial_response_ok=False)
-        print("SMTP 认证成功，提交邮件")
+        print("Xác thực SMTP thành công; đang gửi email")
         client.send_message(message)
-        print("SMTP 服务器已接受邮件")
+        print("Máy chủ SMTP đã chấp nhận email")
 
 
 def main():
@@ -253,9 +252,9 @@ def main():
     args = parser.parse_args()
     if args.test_mail:
         try:
-            send("[GPT 额度] 测试邮件", "邮件通道已连通。这是一封测试邮件。")
+            send("[Reset Radar] Email kiểm tra", "Kênh gửi email đã hoạt động. Đây là thư kiểm tra.")
         except smtplib.SMTPAuthenticationError as exc:
-            print(f"::error::SMTP 登录被拒绝（{exc.smtp_code}），请核对授权码状态、服务是否开启和登录安全限制")
+            print(f"::error::SMTP từ chối đăng nhập ({exc.smtp_code}); kiểm tra mật khẩu ứng dụng, cấu hình dịch vụ và giới hạn bảo mật")
             return 1
         return 0
     now = datetime.now(UTC)
@@ -283,11 +282,11 @@ def main():
             history.extend(items)
             items = [p for p in items if p.date >= since]
             posts.extend(items)
-            print(f"{source} 最近 72 小时 {len(items)} 条")
+            print(f"{source}: {len(items)} bản tin trong 72 giờ qua")
         except Exception as exc:
             failures.append(source)
             code = getattr(getattr(exc, "response", None), "status_code", "")
-            print(f"::error::{source} 抓取失败 {type(exc).__name__} {code}")
+            print(f"::error::{source} thu thập thất bại {type(exc).__name__} {code}")
     if args.site and ARCHIVE not in failures:
         from dashboard import build
         outages = None
@@ -297,21 +296,21 @@ def main():
             outages = incidents(response.content.decode("utf8"))
         except Exception as exc:
             failures.append(STATUS)
-            print(f"::error::{STATUS} 抓取失败 {type(exc).__name__}")
+            print(f"::error::{STATUS} thu thập thất bại {type(exc).__name__}")
         build(history, now, failures, {**FEEDS, STATUS: HISTORY}, match, outages, launches)
     seen = json.loads(args.state.read_text("utf-8")) if args.state.exists() else {}
     pending, subject, body, html = digest(posts, seen, now, history, manual=args.briefing)
-    print(f"新提醒 {len(pending)} 条")
+    print(f"Số cảnh báo mới: {len(pending)}")
     if args.briefing:
         if not pending:
-            print("没有可供补发的情报")
+            print("Không có bản tin để gửi lại")
             return 1
         send(subject, body, html)
     elif not args.send:
         if pending:
             print(subject, body, sep="\n")
     elif not all(os.getenv(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_TO")):
-        print("::error::邮件配置不完整")
+        print("::error::Cấu hình email chưa đầy đủ")
         return 1
     elif pending:
         send(subject, body, html)

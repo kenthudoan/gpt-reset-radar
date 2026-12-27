@@ -21,11 +21,11 @@ class MonitorTests(unittest.TestCase):
                      "ChatGPT message limits will be reset tomorrow.",
                      "We plan to reset usage limits on Friday."]:
             with self.subTest(line=line):
-                self.assertEqual(app.match(post(line))[0], "重置预告")
+                self.assertEqual(app.match(post(line))[0], "plan")
 
     def test_christmas(self):
         result = app.match(post("For Christmas, we have **reset rate limits and doubled usage**."))
-        self.assertEqual(result[0], "已宣布重置")
+        self.assertEqual(result[0], "done")
 
     def test_noise(self):
         for text in ["Degraded performance in ChatGPT", "Merry Christmas!",
@@ -43,7 +43,7 @@ class MonitorTests(unittest.TestCase):
         pending, _, body, _ = app.digest([plan, plan], {}, NOW)
         self.assertEqual(len(pending), 1)
         self.assertIn("8 PM PT", body)
-        self.assertIn("2026-12-26 03:00", body)
+        self.assertIn("26/12/2026 02:00", body)
         self.assertFalse(app.digest([plan], pending, NOW)[0])
         self.assertTrue(app.digest([post("We've reset usage limits.")], pending, NOW)[0])
 
@@ -62,7 +62,7 @@ class MonitorTests(unittest.TestCase):
             url = "https://x.com/thsottiaux/status/123"
             direct = app.Post("X @thsottiaux", url, NOW, text)
             archive = app.Post(app.ARCHIVE, url, NOW, "Announced: " + text)
-            self.assertEqual(app.match(direct)[0], "重置预告")
+            self.assertEqual(app.match(direct)[0], "plan")
             self.assertEqual(len(app.digest([direct, archive], {}, NOW)[0]), 1)
         self.assertIsNone(app.match(app.Post("X @sama", url, NOW, "Password reset lands today.")))
 

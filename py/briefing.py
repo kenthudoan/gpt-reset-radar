@@ -1,4 +1,5 @@
 """Render an evidence-based briefing for both plain text and HTML readers."""
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from html import escape
@@ -6,8 +7,8 @@ from zoneinfo import ZoneInfo
 
 from dashboard import analyze, collect_rows
 
-BEIJING = timezone(timedelta(hours=8))
-SITE = "https://visuals-ai.github.io/gpt-reset-radar/"
+from localization import VIETNAM, DATE_TIME_FORMAT
+SITE = os.getenv("RADAR_SITE_URL") or "https://kenthudoan.github.io/gpt-reset-radar/"
 
 
 def deadline(quote, posted):
@@ -30,7 +31,13 @@ def deadline(quote, posted):
     local = posted.astimezone(zone) + timedelta(days=int(when == "tomorrow"))
     hour = int(hours) % 12 + (12 if period == "pm" else 0)
     target = local.replace(hour=hour, minute=int(minutes or 0), second=0, microsecond=0)
-    return target.astimezone(BEIJING), " 前" if relation != "at" else ""
+    return target.astimezone(VIETNAM), relation
+
+
+def row_deadline(row):
+    if row.get("deadline"):
+        return datetime.fromisoformat(row["deadline"]), row["deadlineRelation"]
+    return deadline(row["quote"], datetime.fromisoformat(row["time"]))
 
 
 THRESHOLD = 70
@@ -41,7 +48,7 @@ def active_plan(rows, now):
     if not latest or not latest["plan"]:
         return False
     posted = datetime.fromisoformat(latest["time"])
-    timing = deadline(latest["quote"], posted)
+    timing = row_deadline(latest)
     return timedelta(0) <= now-posted < timedelta(days=1) and (not timing or timing[0] > now)
 
 
@@ -53,89 +60,93 @@ def percentage(stats, active):
 
 def forecast(rows, now):
     latest = next((r for r in rows if r["plan"] or r["done"]), None)
-    title = "暂无明确的下次重置时间"
-    basis = "尚未找到有效的重置预告。"
+    title = "Chưa có thời điểm reset tiếp theo"
+    basis = "Chưa ghi nhận thông báo reset còn hiệu lực."
     active = active_plan(rows, now)
     if latest:
         posted = datetime.fromisoformat(latest["time"])
-        timing = deadline(latest["quote"], posted) if latest["plan"] else None
+        timing = row_deadline(latest) if latest["plan"] else None
         if timing and timing[0] <= now:
             active = False
-            basis = "上次预告时间已过，请查看个人用量确认是否生效。"
+            basis = "Mốc dự kiến trước đó đã qua; hãy kiểm tra hạn mức cá nhân để xác nhận."
         elif active:
             second = "second reset" in latest["quote"].lower()
-            phase = "第二轮重置" if second else "重置"
+            phase = "Reset đợt 2" if second else "Reset"
             if timing:
-                title = phase + "预计在 " + timing[0].strftime("%m 月 %d 日 %H:%M") + timing[1] + "生效"
+                title = phase + " dự kiến " + {"by": "chậm nhất lúc ", "before": "trước ", "at": "lúc "}[timing[1]] + timing[0].strftime(DATE_TIME_FORMAT)
             else:
-                title = "已有预告，具体时间请核对原帖"
-            by = latest["source"].split("转引 ")[-1]
+                title = "Đã có thông báo; xem bài đăng gốc để biết thời điểm cụ thể"
+            by = latest["source"].split("dẫn lại ")[-1]
             if second and latest["done"]:
-                basis = by + " 表示首轮重置已基本完成，并预告了第二轮。"
+                basis = by + " cho biết đợt 1 cơ bản đã hoàn tất và thông báo đợt 2."
             else:
-                basis = by + " 发布了重置预告，时间和适用范围以原文为准。"
+                basis = by + " đã thông báo reset; thời điểm và phạm vi áp dụng theo bài đăng gốc."
         elif latest["done"] and not latest["plan"]:
-            basis = "已有重置完成消息，尚未看到下一轮预告。"
+            basis = "Đã có thông báo hoàn tất; chưa thấy thông báo đợt tiếp theo."
     stats = analyze(rows, now)
     if active:
         a, b = stats["hits"], stats["plans"]
-        note = f"过去 {b} 条已观察满 24 小时的预告中，{a} 条在发帖后 24 小时内出现完成记录。"
-        label = "预告后 24 小时重置概率参考"
+        note = f"Trong {b} thông báo đã theo dõi đủ 24 giờ, {a} có bản tin hoàn tất trong 24 giờ kể từ lúc đăng."
+        label = "Tỷ lệ reset trong 24 giờ sau thông báo"
     else:
         a, b = stats["activeDays"], stats["days"]
-        note = f"最近 {b} 个完整自然日中，有 {a} 天出现重置完成记录。"
-        label = "日常重置频率参考"
+        note = f"Trong {b} ngày trọn vẹn gần đây, có {a} ngày ghi nhận reset hoàn tất."
+        label = "Tần suất reset theo ngày"
     value = percentage(stats, active)
-    rate = f"{value}%" if value is not None else "样本不足"
+    rate = f"{value}%" if value is not None else "Chưa đủ mẫu"
     return title, basis, label, rate, note
 
 
 def compose(history, alerts, now, match, *, probability_only=False):
     rows = collect_rows(history, match)
     title, basis, label, rate, note = forecast(rows, now)
-    subject = f"[Reset Radar] {title}（北京时间） · {label} {rate}"
-    stamp = now.astimezone(BEIJING).strftime("%Y-%m-%d %H:%M")
-    caveat = "历史比例仅供参考，不能保证个人账号在预告时间前到账。"
+    subject = f"[Reset Radar] {title} (giờ Việt Nam) · {label} {rate}"
+    stamp = now.astimezone(VIETNAM).strftime("%d/%m/%Y %H:%M")
+    caveat = "Tỷ lệ lịch sử chỉ để tham khảo, không bảo đảm hạn mức của từng tài khoản được reset đúng mốc dự kiến."
     if probability_only:
-        title = "重置概率提醒 · 暂无明确预告"
-        subject = f"[Reset Radar] 重置概率参考 {rate} · 暂无明确预告"
-        basis = f"首页日常基准达到 {THRESHOLD}% 提醒线，尚无具体重置时间。"
-        caveat = "历史频率不能预测个人账号何时到账。"
-    plain = [title + "（北京时间）", basis, label + " " + rate, note, caveat, "情报依据"]
+        title = "Cảnh báo tỷ lệ reset · Chưa có thông báo cụ thể"
+        subject = f"[Reset Radar] Tỷ lệ reset tham khảo {rate} · Chưa có thông báo cụ thể"
+        basis = f"Tần suất lịch sử đạt ngưỡng cảnh báo {THRESHOLD}%; chưa có thời điểm reset cụ thể."
+        caveat = "Tần suất lịch sử không dự báo thời điểm reset của từng tài khoản."
+    plain = [title + " (giờ Việt Nam)", basis, label + " " + rate, note, caveat, "Nguồn kiểm chứng"]
     blocks = []
     for post in alerts:
         row = next((r for r in rows if r["url"] == post.url), None)
         if not row:
             continue
-        time = post.date.astimezone(BEIJING).strftime("%Y-%m-%d %H:%M")
+        time = post.date.astimezone(VIETNAM).strftime("%d/%m/%Y %H:%M")
         source = time + " · " + row["source"]
-        plain.extend([source, row["quote"], post.url])
+        plain.append(source)
+        if row.get("quoteVi"):
+            plain.append("Diễn giải tiếng Việt: " + row["quoteVi"])
+        plain.extend(["Trích dẫn gốc: " + row["quote"], post.url])
+        translated = f'<p style="color:#ebf5ff">{escape(row["quoteVi"])}</p>' if row.get("quoteVi") else ""
         blocks.append(f"""<div style="border-top:1px solid #284058;padding:16px 0">
         <div style="color:#a9bfd6;font-size:13px">{escape(source)}</div>
-        <p style="margin:6px 0;color:#ebf5ff">{escape(row['quote'])}</p>
-        <a href="{escape(post.url)}" style="color:#63e8ff">查看原帖 ↗</a></div>""")
+        {translated}<p style="margin:6px 0;color:#bed1e5">Trích dẫn gốc: {escape(row['quote'])}</p>
+        <a href="{escape(post.url)}" style="color:#63e8ff">Xem bài đăng gốc ↗</a></div>""")
     if probability_only:
-        evidence = "统计来自 Retro AI Tracker 的 Codex 重置完成记录。同一天多次重置只计一天，不含可兑换重置券。"
+        evidence = "Thống kê dựa trên bản tin reset Codex từ Retro AI Tracker. Nhiều lần reset trong cùng ngày chỉ tính một ngày; không tính lượt reset có thể tích lũy hoặc đổi riêng."
         plain.append(evidence)
         blocks.append(f'<p style="color:#bed1e5">{evidence}</p>')
     plain.append(SITE)
-    html = f"""<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+    html = f"""<!doctype html><html lang="vi"><meta charset="utf-8">
     <body style="margin:0;background:#070e1b">
     <table role="presentation" width="100%" bgcolor="#070e1b" cellpadding="0" cellspacing="0">
     <tr><td align="center" style="padding:24px 12px">
-    <div style="max-width:600px;text-align:left;font:15px/1.65 Arial,'Microsoft YaHei',sans-serif;color:#ebf5ff">
+    <div style="max-width:600px;text-align:left;font:15px/1.65 Arial,'Segoe UI',sans-serif;color:#ebf5ff">
     <div style="color:#63e8ff;font-size:21px;font-weight:bold">◎ Reset Radar</div>
-    <div style="color:#9dafc7;font-size:13px;margin:2px 0 18px">GPT 重置情报　·　{stamp} 北京时间</div>
+    <div style="color:#9dafc7;font-size:13px;margin:2px 0 18px">Theo dõi hạn mức GPT · {stamp} (UTC+7)</div>
     <div style="background:#0b2036;border:1px solid #25516e;border-radius:15px;padding:22px">
-    <div style="color:#63e8ff;font-size:13px">预计重置时间 · 北京时间</div>
+    <div style="color:#63e8ff;font-size:13px">Thông tin reset · Giờ Việt Nam (UTC+7)</div>
     <h1 style="font-size:23px;line-height:1.4;margin:6px 0 10px;color:#ebf5ff">{escape(title)}</h1>
     <div style="color:#bed1e5">{escape(basis)}</div>
     <div style="border-top:1px solid #25516e;margin-top:18px;padding-top:16px">{label}</div>
     <b style="font-size:46px;color:#92f3ff;line-height:1.35">{rate}</b>
     <div style="color:#bed1e5">{note}</div></div>
     <div style="background:#0e192b;border:1px solid #21364e;border-radius:15px;padding:20px 22px 4px;margin:14px 0">
-    <h2 style="font-size:17px;margin:0 0 12px;color:#ebf5ff">情报依据</h2>{''.join(blocks)}</div>
-    <a href="{SITE}" style="display:inline-block;background:#63e8ff;color:#061829;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">查看重置趋势与日历 ↗</a>
+    <h2 style="font-size:17px;margin:0 0 12px;color:#ebf5ff">Nguồn kiểm chứng</h2>{''.join(blocks)}</div>
+    <a href="{escape(SITE)}" style="display:inline-block;background:#63e8ff;color:#061829;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Xem xu hướng và lịch reset ↗</a>
     <p style="color:#9dafc7;font-size:13px">{caveat}</p>
     </div></td></tr></table></body></html>"""
     return subject, "\n\n".join(plain), html

@@ -7,8 +7,8 @@ from zoneinfo import ZoneInfo
 UTC = timezone.utc
 DAY = timedelta(days=1)
 HISTORY = "https://status.openai.com/history"
-STATUS = "OpenAI 故障历史"
-NEWS = "OpenAI 新闻"
+STATUS = "Lịch sử sự cố OpenAI"
+NEWS = "Tin tức OpenAI"
 
 
 def parse_time(value):
@@ -23,7 +23,7 @@ def incidents(html):
                r'.{0,250}?"status_summaries":(\[.*?\]),"type":"incident"')
     records = re.findall(pattern, text)
     if not records or len(records) != text.count('"type":"incident"'):
-        raise ValueError("故障历史结构发生变化")
+        raise ValueError("Cấu trúc trang lịch sử sự cố đã thay đổi")
     events = {}
     for key, title, raw in records:
         periods = [p for p in json.loads(raw) if p["worst_component_status"] in
@@ -51,9 +51,9 @@ def holidays(start, now):
     zone = ZoneInfo("America/Los_Angeles")
     for year in range(start.year - 1, now.year + 1):
         for name, month, day, weekday in [
-            ("元旦", 1, 1, None), ("美国独立日", 7, 4, None),
-            ("美国劳动节", 9, 1, 0), ("万圣节", 10, 31, None),
-            ("美国感恩节", 11, 22, 3), ("圣诞节", 12, 25, None)
+            ("Tết Dương lịch", 1, 1, None), ("Quốc khánh Mỹ", 7, 4, None),
+            ("Lễ Lao động (Mỹ)", 9, 1, 0), ("Halloween", 10, 31, None),
+            ("Lễ Tạ ơn (Mỹ)", 11, 22, 3), ("Giáng sinh", 12, 25, None)
         ]:
             t = datetime(year, month, day, tzinfo=zone)
             if weekday is not None:
