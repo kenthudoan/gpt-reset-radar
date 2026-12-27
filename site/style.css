@@ -763,3 +763,36 @@ html:lang(en) #dates span:first-child { transform: translateX(-38%) }
   .preferences { padding: 3px 10px }
   .preferences button { font-size: 13px }
 }
+
+/* Email preferences are sent only to the configured Worker. */
+#inbox .subscribe-open {
+  width: 100%; padding: 13px 14px; margin: 6px 0; background: var(--tint);
+  border-radius: 12px; color: var(--purple); font-weight: 620;
+}
+#inbox .subscribe-open i:last-child { margin-left: auto }
+#signup { width: min(475px, calc(100% - 24px)) }
+#signup .mail-icon {
+  display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 12px;
+  background: var(--tint); color: var(--purple); border-radius: 13px;
+}
+#signup h2 { margin-bottom: 6px }
+#signup p { font-size: 14px; line-height: 1.55; margin-top: 5px }
+#signupForm { display: grid; gap: 9px; margin-top: 18px }
+#signupForm > label, #signup legend { font-weight: 600; font-size: 13px }
+#signup input[type=email], #signup select {
+  width: 100%; border: 1px solid var(--border); background: var(--bg); color: var(--text);
+  font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; margin-bottom: 4px;
+}
+#signup select { appearance: auto; height: auto; min-height: 44px }
+#signup fieldset { min-width: 0; padding: 0; margin: 0; border: 0 }
+#signup legend { margin: 0 0 7px }
+#signup fieldset label, #signupForm .mail-consent { display: flex; align-items: start; gap: 9px; cursor: pointer }
+#signup fieldset label { padding: 8px 11px; background: var(--soft); font-size: 14px }
+#signup fieldset label:first-of-type { border-radius: 11px 11px 0 0; padding-top: 12px }
+#signup fieldset label:last-child { border-radius: 0 0 11px 11px; padding-bottom: 12px }
+#signup input[type=checkbox] { accent-color: var(--purple); flex: none; width: 17px; height: 17px; margin: 2px 0 0 }
+#signupForm .mail-consent { font-weight: 400; color: var(--secondary); margin-top: 4px; line-height: 1.55 }
+#signup .primary:disabled { opacity: .6 }
+#signup #mailStatus:not(:empty) { color: var(--green); padding: 12px; background: var(--mint); border-radius: 10px; margin-top: 14px }
+#signup #mailStatus.error { color: var(--amber); background: var(--peach) }
+#retryMail { font-weight: 600; color: var(--purple); margin-top: 12px }

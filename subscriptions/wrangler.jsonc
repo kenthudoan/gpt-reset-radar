@@ -1,0 +1,18 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "reset-radar-mail",
+  "main": "src/index.js",
+  "compatibility_date": "2026-03-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "assets": { "directory": "./public" },
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "reset-radar-mail", "migrations_dir": "migrations" }
+  ],
+  "vars": {
+    "SITE_URL": "https://kenthudoan.github.io/gpt-reset-radar/",
+    "DAILY_LIMIT": "200"
+  }
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+  <title>Reset Radar · Quản lý email</title>
+  <link rel="stylesheet" href="/common.css"><script src="/admin.js" defer></script>
+</head>
+<body><main class="admin">
+  <header>Reset Radar <button id="exit" hidden>Đăng xuất</button></header>
+  <p id="notice" role="status"></p>
+  <section id="gate">
+    <h1>Quản lý email</h1>
+    <p>Nhập khóa quản trị đã đặt trong Cloudflare. Khóa chỉ được giữ trong bộ nhớ của thẻ này.</p>
+    <form id="login" autocomplete="off" method="post">
+      <label for="key">Khóa quản trị</label>
+      <input id="key" type="password" autocomplete="off" minlength="32" required>
+      <button class="primary">Đăng nhập</button>
+    </form>
+  </section>
+  <div id="panel" hidden>
+    <section>
+      <h1 id="enabled"></h1>
+      <div class="stats" id="stats"></div>
+      <p id="last"></p>
+      <div class="row">
+        <button id="test">Gửi thư thử cho chủ dự án</button>
+        <button id="enable" class="primary">Đã nhận thư thử · Bật đăng ký</button>
+        <button id="pause" class="danger">Tạm dừng gửi và đăng ký</button>
+      </div>
+      <p id="connect"></p>
+    </section>
+    <section>
+      <h2>Danh sách đăng ký</h2>
+      <form id="search" class="row" method="post">
+        <input type="search" id="query" placeholder="Tìm theo email" aria-label="Tìm theo email" autocomplete="off">
+        <button>Tìm</button><button type="button" id="reveal">Hiện email</button>
+      </form>
+      <div id="rows"></div>
+      <div class="row"><button id="prev">Trang trước</button><span id="page"></span><button id="next">Trang sau</button></div>
+    </section>
+  </div>
+</main></body></html>
