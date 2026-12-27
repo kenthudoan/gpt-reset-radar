@@ -3,10 +3,12 @@ const fs = require('node:fs');
 const path = require('node:path');
 const assert = require('node:assert/strict');
 const root = path.join(__dirname, '..');
-const source = ['locales/vi.js', 'locales/en.js', 'i18n.js', 'events-vi.js', 'app.js']
+const source = ['locales/vi.js', 'locales/en.js', 'i18n.js', 'events-vi.js', 'app.js', 'updates.js']
   .map((file) => fs.readFileSync(path.join(root, 'site', file), 'utf8'))
   .join('\n');
-new Function(fs.readFileSync(path.join(root, 'site/shell.js'), 'utf8'));
+for (const file of ['shell.js', 'alerts.js', 'sync.js']) {
+  new Function(fs.readFileSync(path.join(root, 'site', file), 'utf8'));
+}
 const raw = fs.readFileSync(path.join(root, 'site/data.js'), 'utf8');
 const published = JSON.parse(raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1));
 assert(Array.isArray(published.rows), 'published snapshot rows');
@@ -75,13 +77,14 @@ function smoke(source, snapshot, clock, lang = 'vi') {
     }
   }
   const window = { snapshot, location: new URL('https://example.org/?lang=' + lang) };
-  const i18n = new Function('document', 'window', 'location', 'Date', source + '\nreturn i18n;')(
+  const api = new Function('document', 'window', 'location', 'Date',
+    source + '\nreturn {i18n, showSnapshot, parsePublication, nextCollection, mergeAlerts};')(
     document,
     window,
     { reload() {} },
     FrozenDate,
   );
-  return { get, filters, dialog, i18n, document, messages: window.radarMessages };
+  return { get, filters, dialog, ...api, document, messages: window.radarMessages };
 }
 function verify(source, data) {
   const r = smoke(source, data, Date.parse(data.updated) + 1000);
@@ -248,3 +251,61 @@ function verifyLanguages() {
   console.log('Bilingual checks passed for ' + Object.keys(vi).length + ' messages per language');
 }
 verifyLanguages();
+
+function verifyUpdates() {
+  const now = Date.parse(data.updated);
+  const view = smoke(source, data, now);
+  const { parsePublication, nextCollection, mergeAlerts, get, filters } = view;
+  assert.equal(parsePublication(raw).updated, published.updated);
+  assert.throws(() => parsePublication(raw + 'alert(1)'));
+  assert.throws(() => parsePublication('window.snapshot={};'));
+  assert.throws(() => parsePublication(raw.replace('https://', 'javascript:')));
+  for (const [before, after] of [
+    ['23:46:59', '23:47:00'], ['23:47:00', '00:17:00'], ['00:17:00', '00:47:00'],
+  ]) {
+    const time = Date.parse('2026-12-27T' + before + 'Z');
+    assert.equal(new Date(nextCollection(time)).toISOString().slice(11, 19), after);
+  }
+  for (const [delta, key] of [[5399999, 'fresh'], [5400000, 'stale']]) {
+    assert.equal(smoke(source, data, now + delta).get('health').textContent, view.messages.vi[key]);
+  }
+  const initial = mergeAlerts(data, {updated: 0, items: []}, now);
+  assert.equal(initial.fresh.length, 0);
+  assert(initial.state.items.length > 0 && initial.state.items.every((item) => item.read));
+  const busy = {...data, rows: Array.from({length: 55}, (_, n) =>
+    ({...data.rows[0], url: 'https://example.org/' + n}))};
+  const history = mergeAlerts(busy, {updated: 0, items: []}, now).state;
+  assert.equal(history.items.length, 50);
+  const time = new Date(now + 60000).toISOString();
+  assert.equal(mergeAlerts({...busy, updated: time}, history, now + 60000).fresh.length, 0);
+  const row = {...data.rows[0], time, url: 'https://example.org/new'};
+  const next = {...data, updated: time, rows: [row, row, ...data.rows]};
+  const second = mergeAlerts(next, initial.state, now + 60000);
+  assert.equal(second.fresh.length, 1);
+  assert.equal(second.fresh[0].type, 'combinedPost');
+  assert.equal(mergeAlerts(next, second.state, now).fresh.length, 0);
+  assert.equal(mergeAlerts(next, initial.state, now + 2 * 3600000).fresh.length, 0);
+  assert.equal(mergeAlerts(data, second.state, now).state, second.state);
+  const high = {...next, updated: new Date(now + 120000).toISOString(),
+    activePlan: false, rateRound: time, probability: 70};
+  const rate = mergeAlerts(high, second.state, now + 120000);
+  assert.equal(rate.fresh[0].rate, 70);
+  const again = {...high, updated: new Date(now + 180000).toISOString(), probability: 72};
+  assert.equal(mergeAlerts(again, rate.state, now + 180000).fresh.length, 0);
+  get('period').value = '30';
+  get('period').onchange();
+  get('cursor').value = '1';
+  get('prev').onclick();
+  filters[2].onclick();
+  get('more').onclick();
+  view.showSnapshot(next);
+  view.i18n.select('en');
+  assert.equal(get('month').textContent, 'Nov 2026');
+  assert.equal(get('total').textContent, String(next.rows.length));
+  assert.equal(filters[2].attrs['aria-pressed'], 'true');
+  assert.equal(get('cursor').max, 29);
+  assert.equal(get('cursor').value, 1);
+  assert.equal(get('period').children.length, 2);
+  console.log('Polling, calendar, language, alerts and deduplication passed');
+}
+verifyUpdates();

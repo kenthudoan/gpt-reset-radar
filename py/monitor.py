@@ -200,7 +200,16 @@ def digest(posts, seen, now, history=None, *, manual=False):
     return pending, *compose(history, alerts, now, match, probability_only=probability_only)
 
 
+MAIL_SETTINGS = ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_TO")
+
+
+def missing_mail_settings():
+    return [name for name in MAIL_SETTINGS if not os.getenv(name, "").strip()]
+
+
 def send(subject, body, html=None):
+    if missing := missing_mail_settings():
+        raise ValueError("Thiếu cấu hình email " + ", ".join(missing))
     env = os.environ
     host, user, password = (env[k].strip() for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD"))
     port = int(env.get("SMTP_PORT") or 465)
@@ -219,7 +228,7 @@ def send(subject, body, html=None):
     message = EmailMessage()
     message["Subject"] = subject
     message["From"] = sender
-    message["To"] = env["MAIL_TO"]
+    message["To"] = env["MAIL_TO"].strip()
     message.set_content(body)
     if html:
         message.add_alternative(html, subtype="html")
@@ -311,8 +320,8 @@ def main():
     elif not args.send:
         if pending:
             print(subject, body, sep="\n")
-    elif not all(os.getenv(k) for k in ("SMTP_HOST", "SMTP_USER", "SMTP_PASSWORD", "MAIL_TO")):
-        print("::error::Cấu hình email chưa đầy đủ")
+    elif missing := missing_mail_settings():
+        print("::error::Thiếu cấu hình email " + ", ".join(missing))
         return 1
     elif pending:
         send(subject, body, html)
@@ -327,4 +336,9 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except smtplib.SMTPException as exc:
+        # SMTP replies can include private addresses. Keep public logs free of them.
+        print(f"::error::Không gửi được thư ({type(exc).__name__}). Kiểm tra SMTP và chạy test-mail.")
+        sys.exit(1)

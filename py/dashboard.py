@@ -1,5 +1,6 @@
 """Build a public snapshot from the same feed responses used for alerts."""
 import json
+import os
 import re
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -79,10 +80,17 @@ def build(posts, now, failures, feeds, match, outages, launches):
     rows = collect_rows(posts, match)
     sources = {name: name not in failures for name in feeds}
     data = dict(updated=now.isoformat(), rows=rows, sources=sources, stats=analyze(rows, now))
-    from briefing import forecast, active_plan, percentage
+    from briefing import THRESHOLD, forecast, active_plan, percentage
     data["activePlan"] = active_plan(rows, now)
     data["probability"] = percentage(data["stats"], data["activePlan"])
     data["forecastTitle"], data["forecastBasis"], _, _, _ = forecast(rows, now)
     data["timezone"] = "Asia/Ho_Chi_Minh"
+    # Only publish the trigger and a numeric run ID. Never expose mail settings or state.
+    trigger = os.getenv("GITHUB_EVENT_NAME")
+    run_id = os.getenv("GITHUB_RUN_ID", "")
+    if trigger in {"push", "schedule", "workflow_dispatch"} and run_id.isdecimal():
+        data["workflow"] = {"trigger": trigger, "id": run_id}
+    if not data["activePlan"] and data["probability"] is not None and data["probability"] >= THRESHOLD:
+        data["rateRound"] = next((r["time"] for r in rows if r["done"]), "initial")
     data["events"] = analyze_events(rows, now, outages, launches)
     (Path(__file__).resolve().parents[1] / "site/data.js").write_text("window.snapshot=" + json.dumps(data, ensure_ascii=False) + ";\n", "utf8")

@@ -9,14 +9,17 @@
   <link rel="preload" href="fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/inter-vietnamese-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <script>try { document.documentElement.dataset.theme = localStorage.getItem('radar-theme') || 'light' } catch {}</script>
-  <link rel="stylesheet" href="style.css?v=3">
-  <script src="locales/vi.js?v=3" defer></script>
-  <script src="locales/en.js?v=3" defer></script>
-  <script src="i18n.js?v=3" defer></script>
-  <script src="shell.js?v=3" defer></script>
-  <script src="events-vi.js?v=3" defer></script>
+  <link rel="stylesheet" href="style.css?v=4">
+  <script src="locales/vi.js?v=4" defer></script>
+  <script src="locales/en.js?v=4" defer></script>
+  <script src="i18n.js?v=4" defer></script>
+  <script src="shell.js?v=4" defer></script>
+  <script src="events-vi.js?v=4" defer></script>
   <script src="data.js" defer></script>
-  <script src="app.js?v=3" defer></script>
+  <script src="app.js?v=4" defer></script>
+  <script src="updates.js?v=4" defer></script>
+  <script src="alerts.js?v=4" defer></script>
+  <script src="sync.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip" href="#tong-quan" data-i18n="skip">Đến nội dung chính</a>
@@ -64,9 +67,20 @@
           <button type="button" lang="vi" data-language="vi" aria-label="VI – Tiếng Việt" title="Tiếng Việt">VI</button>
           <button type="button" lang="en" data-language="en" aria-label="EN – English" title="English">EN</button>
         </div>
+        <button class="square" id="bell" aria-haspopup="dialog" aria-controls="inbox" data-i18n-aria-label="inboxTitle" data-i18n-title="inboxTitle">
+          <i data-icon="bell"></i><span id="unread" hidden></span>
+        </button>
         <button class="square" id="refresh" data-i18n-title="reloadHint" title="Tải lại dữ liệu đã công bố" data-i18n-aria-label="refresh" aria-label="Tải lại dữ liệu"><i data-icon="refresh"></i></button>
       </div>
     </header>
+    <div class="schedule" id="schedule" hidden>
+      <a id="runLink" href="https://github.com/kenthudoan/gpt-reset-radar/actions/workflows/monitor.yml" target="_blank" rel="noopener noreferrer">
+        <i data-icon="clock"></i><span id="runLabel"></span><i data-icon="external"></i>
+      </a>
+      <span id="nextSlot"></span>
+      <span id="nextCheck"></span>
+    </div>
+    <div class="sr-only" id="syncNotice" role="status"></div>
     <noscript><style>#loading,.sync {display:none}</style>Bật JavaScript để xem lịch và bản tin. <span lang="en">Enable JavaScript to view the calendar and updates.</span></noscript>
     <div id="loading" aria-hidden="true"><div></div><div></div><div></div></div>
     <div id="unavailable" class="panel empty" hidden>
@@ -157,11 +171,33 @@
       </section>
     </div>
     <footer>
-      <p data-i18n="footer">Thu thập dữ liệu 3 giờ một lần · Dự án độc lập với OpenAI.</p>
+      <p data-i18n="footer">Thu thập dữ liệu mỗi 30 phút · Dự án độc lập với OpenAI.</p>
       <a href="https://github.com/Visuals-AI/gpt-reset-radar" target="_blank" rel="noopener"><span data-i18n="credits">Dự án gốc của Visuals-AI</span><i data-icon="external"></i></a>
     </footer>
   </main>
 
+  <button id="toast" class="panel" hidden aria-haspopup="dialog"><i data-icon="bell"></i><span></span></button>
+  <dialog id="inbox" aria-labelledby="inboxTitle">
+    <form method="dialog"><button class="square" data-i18n-aria-label="close"><i data-icon="close"></i></button></form>
+    <h2 id="inboxTitle" data-i18n="inboxTitle">Trung tâm thông báo</h2>
+    <div class="preferences">
+      <button id="desktopAlerts" role="switch" aria-checked="false" aria-describedby="permission">
+        <i data-icon="bell"></i><span data-i18n="browserAlerts"></span><span class="switch"></span>
+      </button>
+      <button id="soundAlerts" role="switch" aria-checked="false">
+        <i data-icon="sound"></i><span data-i18n="alertSound"></span><span class="switch"></span>
+      </button>
+    </div>
+    <p id="permission" role="status"></p>
+    <button id="testAlert" data-i18n="testAlert"></button>
+    <div class="inbox-head">
+      <h3 data-i18n="recentAlerts"></h3>
+      <button id="markAll" data-i18n="markAll"></button>
+    </div>
+    <ul id="alertList"></ul>
+    <p id="noAlerts" data-i18n="noAlerts"></p>
+    <p id="memoryOnly" data-i18n="memoryOnly" hidden></p>
+  </dialog>
   <dialog id="info" aria-labelledby="modal-title">
     <form method="dialog"><button class="square" data-i18n-aria-label="close" aria-label="Đóng"><i data-icon="close"></i></button></form>
     <div id="modal"></div>

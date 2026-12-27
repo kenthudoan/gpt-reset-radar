@@ -669,3 +669,97 @@ html:lang(en) #dates span:first-child { transform: translateX(-38%) }
   .calendar h2 i { display: none }
   .calendar h2 { font-size: 15px }
 }
+
+/* Publication status and notification centre */
+.sync { gap: 10px }
+#bell { position: relative }
+#unread {
+  position: absolute;
+  right: -6px;
+  top: -6px;
+  min-width: 19px;
+  padding: 0 4px;
+  line-height: 17px;
+  border-radius: 12px;
+  background: #c92d58;
+  color: white;
+  font-size: 11px;
+  font-weight: 680;
+  text-align: center;
+  border: 1px solid var(--panel);
+}
+.page-head:has(+ .schedule:not([hidden])) { margin-bottom: 14px }
+.schedule {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 5px 17px;
+  margin-bottom: 20px;
+  color: var(--secondary);
+  font-size: 12px;
+}
+#runLink { color: var(--purple); font-weight: 590; gap: 6px }
+#runLink:hover { text-decoration: underline }
+#runLink i { width: 15px; height: 15px }
+#runLink i:last-child { width: 12px; height: 12px }
+#nextCheck { margin-left: auto }
+#nextCheck.failed, #memoryOnly { color: var(--amber) }
+#inbox { width: min(480px, calc(100% - 24px)) }
+.preferences { background: var(--soft); border-radius: 14px; padding: 3px 14px }
+.preferences button { display: flex; min-height: 46px; width: 100%; font-weight: 560; text-align: left }
+.preferences button + button { border-top: 1px solid var(--border) }
+.preferences button:enabled:hover, .preferences i { color: var(--purple) }
+.preferences button:disabled { color: var(--muted) }
+.preferences .switch { flex: none }
+.preferences [aria-checked="true"] .switch { background: #7956ff }
+.preferences [aria-checked="true"] .switch::before { transform: translateX(13px) }
+#inbox p { font-size: 13px; line-height: 1.55 }
+#testAlert, #markAll { font-weight: 600; color: var(--purple); font-size: 13px; min-height: 36px }
+#testAlert:hover, #markAll:enabled:hover { text-decoration: underline }
+#markAll:disabled { color: var(--muted); font-weight: 450 }
+.inbox-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 9px }
+#alertList { list-style: none; padding: 0 }
+#alertList li { display: flex; align-items: center; gap: 12px; padding: 13px 0; border-top: 1px solid var(--line) }
+#alertList li::before { content: ''; width: 7px; height: 7px; background: var(--border); border-radius: 100%; flex: none }
+#alertList .unread::before { background: var(--violet) }
+#alertList li div { flex: 1 }
+#alertList a { font-weight: 590; line-height: 1.4 }
+#alertList a:hover { color: var(--purple) }
+#alertList a i { width: 13px; height: 13px }
+#alertList small { display: block; margin-top: 5px; color: var(--secondary); font-size: 12px }
+#noAlerts { text-align: center; padding: 23px 12px; background: var(--soft); border-radius: 12px }
+#toast {
+  position: fixed;
+  z-index: 9;
+  right: 16px;
+  bottom: 18px;
+  width: min(360px, calc(100vw - 32px));
+  text-align: left;
+  font-weight: 600;
+  padding: 16px;
+  gap: 12px;
+  box-shadow: 0 8px 32px #15113230;
+}
+#toast i { color: var(--purple) }
+@media (max-width: 1100px) {
+  .sync { gap: 8px }
+  .schedule { gap: 4px 12px }
+}
+@media (max-width: 729px), (min-width: 901px) and (max-width: 979px) {
+  .page-head { flex-direction: column; align-items: stretch; gap: 12px }
+  .sync { text-align: left }
+  #status { flex: 1; max-width: none }
+  #health { justify-content: start }
+}
+@media (max-width: 660px) {
+  .schedule { margin-bottom: 14px; font-size: 11.5px }
+  #runLink { flex-basis: 100% }
+  #nextCheck { margin-left: 0 }
+}
+@media (max-width: 420px) {
+  .sync { gap: 7px }
+  .sync .square { min-width: 36px; height: 38px }
+  #health, #updated { line-height: 1.35 }
+  .preferences { padding: 3px 10px }
+  .preferences button { font-size: 13px }
+}
