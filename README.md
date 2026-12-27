@@ -1,10 +1,10 @@
 # Reset Radar VN · Theo dõi hạn mức GPT & Codex
 
-[Dashboard tiếng Việt](https://kenthudoan.github.io/gpt-reset-radar/) · [GitHub Actions](https://github.com/kenthudoan/gpt-reset-radar/actions/workflows/monitor.yml) · [Dự án gốc Visuals-AI](https://github.com/Visuals-AI/gpt-reset-radar)
+[Bảng theo dõi tiếng Việt](https://kenthudoan.github.io/gpt-reset-radar/) · [GitHub Actions](https://github.com/kenthudoan/gpt-reset-radar/actions/workflows/monitor.yml) · [Dự án gốc Visuals-AI](https://github.com/Visuals-AI/gpt-reset-radar)
 
-Reset Radar thu thập thông báo reset công khai của ChatGPT và Codex mỗi 3 giờ. Bạn có thể xem mốc reset dự kiến, lịch sử, xu hướng và tỷ lệ ghi nhận reset sau sự cố, ngày lễ hoặc đợt phát hành model.
+Reset Radar thu thập thông báo reset công khai của ChatGPT và Codex mỗi 3 giờ. Bạn có thể xem mốc reset dự kiến, lịch sử, xu hướng và tỷ lệ ghi nhận reset sau sự cố, ngày lễ hoặc đợt phát hành mô hình.
 
-**Đây là công cụ theo dõi thông tin công khai, không phải công cụ reset quota.** Không cần tài khoản OpenAI, API key, token Codex hay mật khẩu ChatGPT. Hệ thống không đọc mức sử dụng cá nhân, không thao tác tài khoản và không đổi lượt reset tích lũy.
+**Đây là công cụ theo dõi thông tin công khai, không phải công cụ đặt lại hạn mức.** Không cần tài khoản OpenAI, API key, token Codex hay mật khẩu ChatGPT. Hệ thống không đọc mức sử dụng cá nhân, không thao tác tài khoản và không đổi lượt reset tích lũy.
 
 ## Phiên bản Việt Nam
 
@@ -13,6 +13,13 @@ Reset Radar thu thập thông báo reset công khai của ChatGPT và Codex mỗ
 - Trích dẫn tiếng Anh giữ nguyên để kiểm chứng. Các trích đoạn lịch sử có diễn giải tiếng Việt được tra theo nội dung gốc; tin mới chưa có bản dịch sẽ hiển thị trích dẫn gốc, không bịa nội dung.
 - Mốc dự kiến chỉ được tự động quy đổi khi bài đăng có thời điểm tương đối, giờ và múi giờ rõ ràng (PT, PST, PDT hoặc UTC). Thời hạn được trích xuất trước khi rút gọn nội dung hiển thị.
 - Dashboard đánh dấu dữ liệu có thể cũ sau 6 giờ và không trình bày thời hạn đã qua như một dự báo mới.
+
+## Sử dụng bảng theo dõi
+
+- Chọn mục ở thanh bên hoặc mở trình đơn trên điện thoại. Nút **Giao diện tối** lưu lựa chọn trên thiết bị nếu trình duyệt cho phép.
+- Trong **Xu hướng**, chọn khoảng thời gian rồi di chuột, kéo hoặc dùng phím mũi tên trên biểu đồ để xem từng mốc. Mỗi giá trị luôn tính trên 7 ngày.
+- Trong **Lịch reset**, chọn ngày có tin rồi nhấn liên kết dưới lịch để xem kết quả. Chọn lại ngày đó hoặc nhấn **Bỏ lọc ngày** để trở về danh sách. Viền tím đánh dấu hôm nay theo giờ Việt Nam.
+- Chọn một nhóm sự kiện để xem mốc thời gian, tiêu đề và nguồn dẫn. Các bản dịch trong `site/events-vi.js` chỉ áp dụng khi tiêu đề khớp hoàn toàn. Tiêu đề chưa có bản dịch được ghi rõ là bản gốc.
 
 ## Đọc số liệu đúng cách
 
@@ -28,7 +35,7 @@ Reset Radar thu thập thông báo reset công khai của ChatGPT và Codex mỗ
 | --- | --- |
 | Sự cố dịch vụ | Thời điểm giảm hiệu năng hoặc gián đoạn đầu tiên trong [lịch sử trạng thái OpenAI](https://status.openai.com/history), loại trùng theo ID. |
 | Ngày lễ lớn | 00:00 tại Los Angeles: Tết Dương lịch, Quốc khánh Mỹ, Lễ Lao động Mỹ, Halloween, Lễ Tạ ơn Mỹ, Giáng sinh. |
-| Phát hành model | Thời điểm bài công bố trên [OpenAI News RSS](https://openai.com/news/rss.xml), theo quy tắc nhận diện tiêu đề phát hành GPT và thế hệ model mới. |
+| Phát hành mô hình | Thời điểm bài công bố trên [OpenAI News RSS](https://openai.com/news/rss.xml), theo quy tắc nhận diện tiêu đề phát hành GPT và thế hệ mô hình mới. |
 
 Dữ liệu reset chủ yếu từ [Retro AI Tracker](https://retroaitracker.com/resets/rss.xml), dẫn lại các bài đăng Codex. Không tính lượt reset có thể tích lũy/đổi riêng. Một bản tin hoàn tất có thể tương ứng nhiều thông báo hoặc sự kiện. Không cộng các tỷ lệ, không suy diễn quan hệ nhân quả, không dùng tỷ lệ lịch sử như xác suất chắc chắn cho tài khoản cá nhân. Tham khảo [giải thích về reset Codex của OpenAI](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex).
 
@@ -39,7 +46,7 @@ Dữ liệu reset chủ yếu từ [Retro AI Tracker](https://retroaitracker.com
 3. Vào **Actions → Theo dõi reset GPT → Run workflow**, chọn `send`. Nếu không cấu hình email, hệ thống chỉ thu thập và xuất bản Dashboard.
 4. Nếu bạn dùng fork hoặc tên miền khác, đặt biến `RADAR_SITE_URL` thành URL Dashboard của bạn để email dẫn đúng trang.
 
-Chỉ thư mục `site/` được xuất bản. Không đặt token, mật khẩu hay thông tin cá nhân ở đó. Mã QR trong phần ủng hộ là của tác giả dự án gốc, không phải của bản fork Việt Nam.
+Chỉ thư mục `site/` được xuất bản. Không đặt mã truy cập, mật khẩu hoặc thông tin riêng tư ở đó. Phần ủng hộ dùng mã VietQR tĩnh cho tài khoản Techcombank **397983** của bản Việt Nam. Người ủng hộ tự nhập số tiền. Nếu tạo bản sao, hãy thay đồng thời thông tin trong `site/index.html` và mã `site/vietqr.png`, rồi quét để kiểm tra người nhận.
 
 Lịch tự động theo giờ Việt Nam: **00:17, 03:17, 06:17, 09:17, 12:17, 15:17, 18:17, 21:17**. GitHub Actions có thể chạy trễ. Push vào `master` cập nhật trang nhưng không gửi email.
 
@@ -84,10 +91,21 @@ Python 3.10 trở lên; Node.js chỉ cần cho kiểm thử Dashboard. Trang we
 python -m pip install -r py/requirements.txt
 python -m unittest discover -s py -v
 node --check site/app.js
+node --check site/shell.js
 node tests/dashboard.test.cjs
 python -X utf8 py/monitor.py --site
 python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
+
+Kiểm thử trình duyệt và giải mã VietQR là bước tùy chọn, chạy trên máy cục bộ. Trang tĩnh và tác vụ thu thập không cần cài các gói này.
+
+```powershell
+python -m pip install playwright pillow zxing-cpp
+python -m playwright install chromium
+python tests/ui.py --browser chromium
+```
+
+Có thể thay `chromium` bằng `firefox` hoặc `webkit` trong hai lệnh cuối. Nếu thay tài khoản nhận ủng hộ, cập nhật cả dữ liệu đối chiếu trong `tests/ui.py`.
 
 Mở http://127.0.0.1:8000/. Để xem trước email, chạy `python -X utf8 py/monitor.py`; các chế độ `--send`, `--briefing`, `--test-mail` cần biến môi trường SMTP. Chương trình không tự đọc .env. Trạng thái gửi cục bộ ở `.state/sent.json`.
 
@@ -95,19 +113,21 @@ Mở http://127.0.0.1:8000/. Để xem trước email, chạy `python -X utf8 py
 | --- | --- |
 | `py/monitor.py` | Thu thập RSS/Atom, nhận diện thông báo tiếng Anh, gửi email, chống trùng. |
 | `py/dashboard.py` | Tạo snapshot, tính tỷ lệ theo ngày/24 giờ, giữ dữ liệu nguồn. |
-| `py/events.py` | Thống kê sự cố, ngày lễ và phát hành model. |
+| `py/events.py` | Thống kê sự cố, ngày lễ và phát hành mô hình. |
 | `py/briefing.py` | Dự báo có căn cứ, email HTML/văn bản. |
 | `py/localization.py`, `py/quotes_vi.json` | Múi giờ, định dạng và diễn giải tiếng Việt được đối chiếu với trích dẫn. |
 | `py/test_*.py`, `tests/dashboard.test.cjs` | Kiểm thử Python và smoke test Dashboard không cần mạng. |
-| `site/` | Dashboard tĩnh, snapshot, biểu đồ, ảnh mã QR của tác giả. |
+| `site/` | Dashboard tĩnh, snapshot, biểu đồ, mã VietQR ủng hộ bản Việt Nam. |
 | `.github/workflows/monitor.yml` | Lịch thu thập, kiểm thử, gửi thông báo và xuất bản Pages. |
 
 ## Nguồn dữ liệu và giới hạn
 
-Ngoài Retro AI Tracker, hệ thống đọc [thông báo nhà phát triển](https://community.openai.com/c/announcements/6.rss), [Codex Changelog](https://developers.openai.com/codex/changelog/rss.xml), [OpenAI News](https://openai.com/news/rss.xml) và [OpenAI Status Atom](https://status.openai.com/history.atom). Không gọi X API trực tiếp. Bộ nhận diện xử lý nội dung tiếng Anh; thông báo chỉ nằm trong ảnh, diễn đạt gián tiếp hoặc bị nguồn lưu trữ bỏ sót có thể không được phát hiện. Tên sự kiện và trích dẫn nguồn ngoài được giữ nguyên để kiểm chứng. Kho lưu trữ và bản tin phát hành xem lại tối đa 180 ngày tùy độ dài nguồn RSS. Khi kho lưu trữ reset lỗi, giữ trang đã xuất bản trước đó. Nút tải lại trang chỉ đọc snapshot đã xuất bản, không chạy tác vụ thu thập.
+Ngoài Retro AI Tracker, hệ thống đọc [thông báo nhà phát triển](https://community.openai.com/c/announcements/6.rss), [Codex Changelog](https://developers.openai.com/codex/changelog/rss.xml), [OpenAI News](https://openai.com/news/rss.xml) và [OpenAI Status Atom](https://status.openai.com/history.atom). Không gọi X API trực tiếp. Bộ nhận diện xử lý nội dung tiếng Anh; thông báo chỉ nằm trong ảnh, diễn đạt gián tiếp hoặc bị nguồn lưu trữ bỏ sót có thể không được phát hiện. Có thể xem tên sự kiện và trích dẫn nguyên văn để kiểm chứng. Kho lưu trữ và bản tin phát hành xem lại tối đa 180 ngày tùy độ dài nguồn RSS. Khi kho lưu trữ reset lỗi, giữ trang đã xuất bản trước đó. Nút tải lại trang chỉ đọc snapshot đã xuất bản, không chạy tác vụ thu thập.
 
-Snapshot được lưu kèm source là dữ liệu lịch sử, không phải thông tin thời gian thực. Kiểm tra thời điểm cập nhật. Các mốc reset diện rộng không đảm bảo áp dụng cho mọi gói, model và tài khoản.
+Snapshot được lưu kèm source là dữ liệu lịch sử, không phải thông tin thời gian thực. Kiểm tra thời điểm cập nhật. Các mốc reset diện rộng không đảm bảo áp dụng cho mọi gói, mô hình và tài khoản.
 
 ## Ghi công
+
+Phông chữ Inter được lưu cục bộ từ `@fontsource-variable/inter` 6.0.1, gồm bộ ký tự Latin và tiếng Việt. [Giấy phép SIL Open Font License 1.1](site/fonts/OFL.txt) áp dụng riêng cho phông chữ.
 
 Dự án gốc: [Visuals-AI/gpt-reset-radar](https://github.com/Visuals-AI/gpt-reset-radar). Bản fork Việt hóa giữ nguyên cơ chế nhận diện, nguồn dẫn và ghi công. Ảnh minh họa trong `docs/dashboard.png` là ảnh lịch sử của phiên bản gốc, không đại diện giao diện tiếng Việt hiện tại. Repo gốc không có tệp LICENSE tại baseline đã fork; bản này không tự thêm hoặc tuyên bố giấy phép mới.
