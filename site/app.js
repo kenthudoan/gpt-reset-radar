@@ -22,30 +22,25 @@ const {rows,stats:s,sources,updated}=window.snapshot
 const day=86400000
 const local=t=>new Date(+new Date(t)+7*3600000).toISOString()
 const date=t=>local(t).slice(0,10)
-const stamp=t=>date(t).slice(8,10)+'/'+date(t).slice(5,7)+' '+local(t).slice(11,16)
+const dayLabel=d=>d.split('-').reverse().join('/')
+const stamp=t=>dayLabel(date(t))+' '+local(t).slice(11,16)
 const latest=rows.find(r=>r.done||r.plan)
 const active=window.snapshot.activePlan ?? (latest?.plan && Date.parse(updated)-Date.parse(latest.time)<day)
 const stale=Date.now()-Date.parse(updated)>6*3600000
 const partial=Object.values(sources).includes(false)
-$('updated').textContent=(stale?'Dữ liệu có thể đã cũ · ':partial?'Một số nguồn gặp lỗi · ':'Cập nhật lúc ')+stamp(updated)+' (UTC+7)'
+$('updated').textContent=(stale?'Dữ liệu có thể đã cũ · ':partial?'Một số nguồn lỗi · ':'Cập nhật lúc ')+stamp(updated)+' (UTC+7)'
 $('updated').parentNode.classList.toggle('warn',stale||partial)
 $('refresh').onclick=()=>location.reload()
 const ratio=(a,b)=>Math.round(100*a/b)
 const enough=active?s.plans>=5:s.days>=14
 const probability=window.snapshot.probability ?? (active?ratio(s.hits,s.plans):ratio(s.activeDays,s.days))
 $('rate').innerHTML=enough?probability+'<small>%</small>':'—'
-$('badge').textContent=!enough?'Chưa đủ mẫu':active?'Có thông báo trước':'Tần suất thông thường'
-$('basis').textContent=active?s.hits+' / '+s.plans+' thông báo có ghi nhận hoàn tất trong 24 giờ':s.activeDays+' / '+s.days+' ngày trọn vẹn có ghi nhận hoàn tất'
-const titles={
- '2136595292728484104':'Đợt đặt lại Giáng sinh đầu tiên gần hoàn tất; đợt hai dự kiến có hiệu lực trước 07:00 ngày 27/12/2026',
- '2136547424890200433':'Đợt đặt lại Giáng sinh đầu tiên dự kiến có hiệu lực trước 04:00 ngày 26/12/2026',
- '2134413765903069224':'Hạn mức Codex đã được khôi phục về 100%',
- '2134162240869916889':'Đợt đặt lại hạn mức mới dự kiến có hiệu lực trước 07:00 ngày 20/12/2026',
- '2131602423676641488':'GPT-6.3 Astra ra mắt; việc đặt lại hạn mức đã có hiệu lực'
-}
-const id=r=>r?.url.split('/').pop()
-$('summary').textContent=window.snapshot.forecastTitle || (active?'Gần đây có thông báo trước':'Chưa có thông báo trước mới')
-$('detail').textContent=active?'Đăng thông báo lúc '+stamp(latest.time)+'  ·  '+latest.source.split('dẫn lại ').pop():'Chỉ để tham khảo; hãy kiểm tra mức sử dụng trên tài khoản để xác nhận.'
+$('badge').textContent=!enough?'Chưa đủ mẫu':active?'Theo thông báo':'Theo ngày'
+$('basis').textContent=active?s.hits+'/'+s.plans+' thông báo có tin hoàn tất trong 24 giờ':s.activeDays+'/'+s.days+' ngày trọn vẹn có tin reset hoàn tất'
+const deadlinePassed=Boolean(active&&latest?.deadline&&Date.parse(latest.deadline)<=Date.now())
+const planTooOld=Boolean(active&&latest&&Date.now()-Date.parse(latest.time)>=day)
+$('summary').textContent=deadlinePassed?'Mốc reset dự kiến đã qua':planTooOld?'Thông báo đã quá 24 giờ theo dõi':window.snapshot.forecastTitle || (active?'Đã có thông báo reset':'Chưa có thông báo reset mới')
+$('detail').textContent=deadlinePassed||planTooOld?'Chưa xác nhận từ dữ liệu mới. Hãy kiểm tra hạn mức cá nhân. Tỷ lệ bên trên tính tại lần cập nhật.':window.snapshot.forecastBasis || (active?'Thông báo lúc '+stamp(latest.time)+' · '+latest.source.split('dẫn lại ').pop():'Chỉ để tham khảo; hãy kiểm tra hạn mức cá nhân.')
 function modal(title,lines){
  const box=$('modal')
  box.replaceChildren()
@@ -60,14 +55,14 @@ function add(parent,tag,text,cls){
  parent.append(el)
  return el
 }
-$('why').onclick=()=>modal('Cách tính tỷ lệ đặt lại tham khảo',[
- 'Dựa trên thông tin tại lần thu thập gần nhất. Nếu thông báo trước mới nhất còn hiệu lực và chưa đủ 24 giờ kể từ lúc đăng, hiển thị tỷ lệ thông báo lịch sử có ghi nhận hoàn tất trong 24 giờ.',
- 'Mẫu lịch sử lấy từ kho lưu trữ Codex của Retro AI Tracker. Trong '+s.plans+' thông báo đã được theo dõi đủ 24 giờ, có '+s.hits+' thông báo có ghi nhận hoàn tất. Ghép theo thời điểm đăng; một ghi nhận hoàn tất có thể tương ứng nhiều thông báo trước.',
- 'Khi không có thông báo trước còn hiệu lực, hiển thị tỷ lệ ngày ghi nhận hoàn tất trong '+s.days+' ngày trọn vẹn gần nhất theo giờ Việt Nam ('+s.activeDays+' ngày). Hai cách tính lần lượt cần ít nhất 5 thông báo hoặc 14 ngày.',
- 'Khi tỷ lệ trên trang chủ đạt 70%, hệ thống có thể gửi cảnh báo ngay cả khi chưa có thông báo trước. Thông báo rõ ràng không bị giới hạn bởi ngưỡng này; mỗi đợt chỉ tự động nhắc một lần.',
- 'Kho lưu trữ có thể bỏ sót hoặc cập nhật chậm. Không tính lượt đặt lại có thể tích lũy để đổi sau. Tỷ lệ theo sự cố, ngày lễ và bản phát hành được tính riêng, không cộng với tỷ lệ sau thông báo và không bảo đảm hạn mức của tài khoản cá nhân được đặt lại.'
+$('why').onclick=()=>modal('Cách tính tỷ lệ reset',[
+ 'Dựa trên dữ liệu tại lần thu thập gần nhất. Khi có thông báo reset còn hiệu lực (chưa đủ 24 giờ), hiển thị tỷ lệ lịch sử có tin hoàn tất trong 24 giờ sau thông báo.',
+ 'Dữ liệu lịch sử từ kho lưu trữ Codex của Retro AI Tracker. Trong '+s.plans+' thông báo đã theo dõi đủ 24 giờ, có '+s.hits+' thông báo đi kèm tin hoàn tất. Ghép theo giờ đăng; một tin hoàn tất có thể tương ứng nhiều thông báo.',
+ 'Khi không có thông báo còn hiệu lực, hiển thị tỷ lệ ngày ghi nhận reset trong '+s.days+' ngày trọn vẹn gần đây theo giờ Việt Nam ('+s.activeDays+' ngày). Cần ít nhất 5 thông báo hoặc 14 ngày mẫu tương ứng.',
+ 'Cảnh báo tự động khi tần suất theo ngày đạt ngưỡng 70% dù chưa có thông báo cụ thể. Thông báo rõ ràng không phụ thuộc ngưỡng; mỗi đợt chỉ nhắc tự động một lần.',
+ 'Kho lưu trữ có thể thiếu hoặc chậm dữ liệu. Không tính lượt reset có thể tích lũy hoặc đổi riêng. Các tỷ lệ sự cố, ngày lễ và phát hành model được tính riêng; không cộng với tỷ lệ sau thông báo và không bảo đảm reset cho từng tài khoản.'
 ])
-$('sources').onclick=()=>modal('Nguồn dữ liệu',Object.entries(sources).map(([name,status])=>name+'　·　'+(status===null?'Chưa cấu hình':status?'Thu thập thành công':'Thu thập thất bại')).concat('Nội dung dẫn lại lấy từ kho lưu trữ bên thứ ba; mở bài đăng gốc để đối chiếu. Lịch phân loại theo thời điểm đăng (UTC+7).'))
+$('sources').onclick=()=>modal('Nguồn dữ liệu',Object.entries(sources).map(([name,status])=>name+'　·　'+(status===null?'Chưa cấu hình':status?'Thu thập thành công':'Thu thập thất bại')).concat('Bản tin dẫn lại từ kho lưu trữ bên thứ ba. Mở bài đăng gốc để kiểm chứng. Lịch phân nhóm theo ngày đăng tại Việt Nam.'))
 let month=date(updated).slice(0,7),selected='',filter='all',limit=6
 function shift(n){
  const d=new Date(month+'-01T00:00Z')
@@ -88,7 +83,7 @@ function calendar(){
   const events=rows.filter(r=>date(r.time)===key)
   const btn=add(grid,'button',n,key===selected?'selected':key===date(updated)?'today':'')
   btn.disabled=!events.length
-  btn.title=key+' · '+events.length+' mục tin'
+  btn.title=dayLabel(key)+' · '+events.length+' bản tin'
   const dots=add(btn,'div')
   if(events.some(r=>r.plan))add(dots,'em')
   if(events.some(r=>r.done))add(dots,'em','','done')
@@ -99,11 +94,11 @@ function feed(){
  const items=rows.filter(r=>(!selected||date(r.time)===selected)&&(filter==='all'||r[filter]))
  $('count').textContent=items.length
  $('clear').hidden=!selected
- $('clear').textContent=selected+'  × Bỏ lọc ngày'
+ $('clear').textContent=(selected?dayLabel(selected):'')+' × Bỏ lọc ngày'
  document.querySelectorAll('[data-filter]').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.filter===filter))
  const box=$('posts')
  box.replaceChildren()
- if(!items.length)add(box,'p','Không có tin phù hợp. Hãy chọn ngày khác hoặc xem tất cả.')
+ if(!items.length)add(box,'p','Không có bản tin phù hợp. Chọn ngày khác hoặc xem tất cả.')
  for(const r of items.slice(0,limit)){
   const post=add(box,'article','','post')
   const x=r.url.startsWith('https://x.com/')
@@ -112,14 +107,20 @@ function feed(){
   const meta=add(content,'div','','meta')
   add(meta,'b',r.source.split('dẫn lại ').pop().replace('X ',''))
   if(r.archive)add(meta,'span','Retro AI Tracker dẫn lại')
-  if(r.plan)add(meta,'mark','Thông báo trước')
-  if(r.done)add(meta,'mark','Đã đặt lại','done')
-  if(!r.done&&!r.plan)add(meta,'mark','Thông tin liên quan')
+  if(r.plan)add(meta,'mark','Thông báo reset')
+  if(r.done)add(meta,'mark','Đã reset','done')
+  if(!r.done&&!r.plan)add(meta,'mark','Tin liên quan')
   add(meta,'time',stamp(r.time))
-  add(content,'h3',titles[id(r)]||(r.done?'Ghi nhận hoàn tất đặt lại hạn mức Codex':r.plan?'Thông báo trước về đợt đặt lại hạn mức mới':'Thông tin liên quan đến đặt lại hạn mức'))
-  add(content,'p','Nguyên văn: '+r.quote)
+  add(content,'h3',r.done&&r.plan?'Đã reset một đợt, có thông báo đợt tiếp theo':r.done?'Bản tin reset hoàn tất':r.plan?'Thông báo đợt reset mới':'Tin liên quan đến reset hạn mức')
+  if(r.quoteVi){
+   add(content,'p',r.quoteVi,'translated-quote')
+   const original=add(content,'details','','original-quote')
+   add(original,'summary','Xem trích dẫn gốc')
+   add(original,'p',r.quote)
+  }else add(content,'p','Trích dẫn gốc: '+r.quote)
+  if(r.plan&&r.deadline)add(content,'p','Mốc dự kiến '+({by:'chậm nhất lúc ',before:'trước ',at:'lúc '}[r.deadlineRelation]||'')+stamp(r.deadline),'post-deadline')
   const a=add(post,'a','Bài gốc')
-  a.setAttribute('aria-label','Xem nguyên văn '+stamp(r.time))
+  a.setAttribute('aria-label','Xem bài gốc '+stamp(r.time))
   a.innerHTML+=icon('arrow',16)
   a.href=r.url;a.target='_blank';a.rel='noopener noreferrer'
  }
@@ -135,17 +136,17 @@ render()
 
 const eventData=window.snapshot.events
 const categories=[
- ['outages','Sự cố dịch vụ','Các trường hợp suy giảm hiệu năng, gián đoạn một phần hoặc toàn bộ trên trang trạng thái OpenAI, bao gồm mọi dịch vụ. Loại trùng theo ID sự cố và tính từ lúc bất thường đầu tiên.'],
- ['holidays','Ngày lễ lớn','Tính từ 00:00 theo giờ Thái Bình Dương của Hoa Kỳ. Gồm Tết Dương lịch, Quốc khánh Hoa Kỳ, Lễ Lao động Hoa Kỳ, Halloween, Lễ Tạ ơn Hoa Kỳ và Giáng sinh.'],
- ['releases','Ra mắt phiên bản lớn','Tính từ thời điểm OpenAI đăng tin. Khớp tiêu đề thông báo ra mắt bắt đầu bằng Introducing GPT kèm số phiên bản và thông báo ra mắt thế hệ mô hình GPT mới, kể cả các biến thể.']
+ ['outages','Sự cố dịch vụ','Các đợt giảm hiệu năng, gián đoạn một phần hoặc toàn bộ trên trang trạng thái OpenAI, gồm mọi dịch vụ. Loại trùng theo ID sự cố và tính từ lúc bất thường đầu tiên.'],
+ ['holidays','Ngày lễ lớn','Tính từ 00:00 giờ Thái Bình Dương tại Mỹ: Tết Dương lịch, Quốc khánh Mỹ, Lễ Lao động, Halloween, Lễ Tạ ơn và Giáng sinh.'],
+ ['releases','Phát hành model','Tính từ lúc OpenAI đăng thông báo phát hành. Nhận diện tiêu đề Introducing GPT kèm số phiên bản và thông báo ra mắt thế hệ GPT mới, kể cả biến thể.']
 ]
-$('method').onclick=()=>modal('Cách tính',[
- 'Chỉ tính các sự kiện nằm trong phạm vi kho lưu trữ và đã qua đủ 24 giờ. Nếu có ít nhất một ghi nhận hoàn tất đặt lại hạn mức Codex sau thời điểm bắt đầu sự kiện đến hết giờ thứ 24 (bao gồm mốc kết thúc), tính là một lần có ghi nhận. Sự kiện chưa đủ 24 giờ chưa được tính.',
+$('method').onclick=()=>modal('Cách thống kê',[
+ 'Chỉ tính sự kiện nằm trong phạm vi kho lưu trữ và đã qua đủ 24 giờ. Mỗi sự kiện được tính một lần nếu có ít nhất một tin Codex reset hoàn tất trong khoảng sau sự kiện đến hết 24 giờ. Sự kiện chưa đủ thời gian không vào mẫu.',
  ...categories.map(([,name,description])=>name+' · '+description),
- 'Phạm vi lịch sử của mỗi nguồn khác nhau. Kho lưu trữ có thể bỏ sót hoặc chậm; một thông báo hoàn tất có thể tương ứng nhiều sự kiện. Dưới 10 mẫu được ghi là ít mẫu.'
+ 'Các nguồn có phạm vi lịch sử khác nhau. Kho lưu trữ có thể thiếu hoặc chậm tin; một tin hoàn tất có thể ứng với nhiều sự kiện. Dưới 10 mẫu được ghi chú là mẫu nhỏ.'
 ])
 function showEvents(group,name,description){
- modal(name+' · Ghi nhận trong 24 giờ',[description,'Thời gian theo giờ Việt Nam (UTC+7). Chỉ hiển thị ghi nhận hoàn tất đầu tiên sau mỗi sự kiện. Tên sự cố và bản phát hành giữ nguyên theo nguồn.'])
+ modal(name+' · Bản tin trong 24 giờ',[description,'Thời gian theo UTC+7; chỉ hiển thị tin hoàn tất đầu tiên sau mỗi sự kiện. Tên sự kiện từ nguồn ngoài được giữ nguyên để đối chiếu.'])
  const box=$('modal')
  const list=add(box,'div','','event-list')
  for(const item of group.items){
@@ -153,13 +154,13 @@ function showEvents(group,name,description){
   const title=add(entry,item.url?'a':'b',item.name+(item.url?' ↗':''))
   if(item.url){title.href=item.url;title.target='_blank';title.rel='noopener noreferrer'}
   const line=add(entry,'div')
-  add(line,'time',stamp(item.time).replace(' ','/'+date(item.time).slice(0,4)+' '))
+  add(line,'time',stamp(item.time))
   if(item.reset){
-   const link=add(line,'a','Đặt lại '+stamp(item.reset)+' ↗')
+   const link=add(line,'a','Reset lúc '+stamp(item.reset)+' ↗')
    link.href=item.link;link.target='_blank';link.rel='noopener noreferrer'
   }else add(line,'span',item.pending?'Đang theo dõi':'Chưa ghi nhận hoàn tất')
  }
- if(!group.items.length)add(list,'p','Không có sự kiện tương ứng trong phạm vi lưu trữ.')
+ if(!group.items.length)add(list,'p','Không có sự kiện tương ứng trong phạm vi kho lưu trữ.')
  document.querySelector('dialog').scrollTop=0
 }
 for(const [key,name,description] of categories){
@@ -174,7 +175,7 @@ for(const [key,name,description] of categories){
  const foot=add(btn,'div','','row')
  if(!group){add(foot,'span','Chưa có dữ liệu');btn.disabled=true;continue}
  const pending=group.items.length-group.total
- add(foot,'span',group.total?group.hits+' / '+group.total+' sự kiện'+(group.total<10?' · Ít mẫu':''):'Chưa có mẫu đủ 24 giờ')
+ add(foot,'span',group.total?group.hits+' / '+group.total+' mẫu'+(group.total<10?' · Mẫu nhỏ':''):'Chưa có mẫu đầy đủ')
  add(foot,'span','Xem chi tiết ›','view')
  if(pending)add(btn,'span',pending+' sự kiện đang theo dõi')
  btn.onclick=()=>showEvents(group,name,description)
@@ -190,7 +191,7 @@ function renderResetHistory({rows,updated}){
  const end=dayOf(updated)
  const start=Math.max(end-89,Math.min(...archive.map(row=>dayOf(row.time)))+6)
  if(end<=start)return
- const label=d=>new Date(d*dayMs).toISOString().slice(0,10).split('-').slice(1).reverse().join('/')
+ const label=d=>new Date(d*dayMs).toISOString().slice(5,10).split('-').reverse().join('/')
  const series=Array.from({length:end-start+1},(_,i)=>{
    let count=0
    for(let j=0;j<7;j++)if(dates.has(start+i-j))count++
@@ -216,7 +217,7 @@ function renderResetHistory({rows,updated}){
   const focus=$('focusDay')
   focus.setAttribute('transform','translate('+x(i)+' 0)')
   focus.querySelectorAll('circle').forEach(c=>c.setAttribute('cy',y(series[i])))
-  const value=label(start+i)+' · '+series[i]+'/7 ngày đặt lại'
+  const value=label(start+i)+' · '+series[i]+'/7 ngày reset'
   $('readout').textContent=value
   slider.setAttribute('aria-valuetext',value)
  }

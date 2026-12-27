@@ -12,7 +12,7 @@ class BriefingTests(unittest.TestCase):
     def test_deadline(self):
         t, suffix = deadline(self.quote, self.posted)
         self.assertEqual(t.isoformat(), "2026-12-27T07:00:00+07:00")
-        self.assertEqual(suffix, "trước ")
+        self.assertEqual(suffix, "by")
         self.assertIsNone(deadline("Tomorrow by 4pm", self.posted))
 
     def test_expired(self):
@@ -26,7 +26,7 @@ class BriefingTests(unittest.TestCase):
         post = Post("Retro AI Tracker dẫn lại @example", "https://example.org/test",
                     self.posted, "Codex reset\nCompleted: “" + self.quote + " <script>”")
         subject, text, html = compose([post], [post], self.posted, match)
-        self.assertIn("trước 07:00", subject)
+        self.assertIn("chậm nhất lúc 27/12/2026 07:00", subject)
         self.assertIn("Chưa đủ mẫu", text)
         self.assertNotIn("<script>", html)
         self.assertIn("&lt;script&gt;", html)
@@ -39,6 +39,6 @@ class BriefingTests(unittest.TestCase):
         now = posted + timedelta(hours=1)
         pending, subject, _, _ = digest([announcement], {}, now)
         self.assertEqual(len(pending), 1)
-        self.assertIn("trước 07:00 ngày 28/12/2026", subject)
+        self.assertIn("chậm nhất lúc 28/12/2026 07:00", subject)
         self.assertIn("Chưa đủ mẫu", subject)
         self.assertFalse(digest([announcement], pending, now)[0])

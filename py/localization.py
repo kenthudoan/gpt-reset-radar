@@ -1,17 +1,16 @@
-"""Shared localization settings. Stored timestamps remain UTC."""
+"""Vietnamese locale shared by statistics, forecasts and notifications."""
 from datetime import timedelta, timezone
 
-VIETNAM = timezone(timedelta(hours=7))
-ZONE_LABEL = "giờ Việt Nam (UTC+7)"
+VIETNAM = timezone(timedelta(hours=7), "ICT")
+DATE_TIME_FORMAT = "%d/%m/%Y %H:%M"
+
+# Stable source labels shared by the feed collector and all consumers.
 ARCHIVE = "Retro AI Tracker"
 NEWS = "Tin tức OpenAI"
-DEVELOPER = "Thông báo nhà phát triển"
-CHANGELOG = "Cập nhật ChatGPT / Codex"
-STATUS_FEED = "Trạng thái OpenAI"
-STATUS_HISTORY = "Lịch sử sự cố OpenAI"
-ARCHIVE_SEPARATOR = " dẫn lại "
-PLAN, DONE, CLUE = "plan", "done", "clue"
+STATUS = "Lịch sử sự cố OpenAI"
+SOURCE_SEPARATOR = " dẫn lại "
 
-
-def source_author(source):
-    return source.rsplit(ARCHIVE_SEPARATOR, 1)[-1]
+# Machine identifiers are not translated.
+PLAN = "plan"
+DONE = "done"
+CLUE = "clue"

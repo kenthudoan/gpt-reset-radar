@@ -19,15 +19,14 @@ import requests
 from requests.adapters import HTTPAdapter
 from urllib3.util.retry import Retry
 
-from localization import ARCHIVE, NEWS, DEVELOPER, CHANGELOG, STATUS_FEED, ARCHIVE_SEPARATOR, PLAN, DONE, CLUE
-
 UTC = timezone.utc
+from localization import ARCHIVE, NEWS, SOURCE_SEPARATOR, PLAN, DONE, CLUE
 FEEDS = {
     ARCHIVE: "https://retroaitracker.com/resets/rss.xml",
     NEWS: "https://openai.com/news/rss.xml",
-    DEVELOPER: "https://community.openai.com/c/announcements/6.rss",
-    CHANGELOG: "https://developers.openai.com/codex/changelog/rss.xml",
-    STATUS_FEED: "https://status.openai.com/history.atom",
+    "Thông báo nhà phát triển": "https://community.openai.com/c/announcements/6.rss",
+    "Cập nhật ChatGPT / Codex": "https://developers.openai.com/codex/changelog/rss.xml",
+    "Trạng thái OpenAI": "https://status.openai.com/history.atom",
 }
 ACCOUNTS = "OpenAI,OpenAIDevs,ChatGPTapp,sama,thsottiaux"
 
@@ -56,10 +55,10 @@ class PlainText(HTMLParser):
 def parse_feed(source, data, since):
     feed = feedparser.parse(data)
     if not feed.entries:
-        raise ValueError("Nguồn cấp dữ liệu trống hoặc sai định dạng")
+        raise ValueError("Nguồn tin trống hoặc sai định dạng")
     dated = 0
     for item in feed.entries:
-        timestamp = item.get("updated_parsed") or item.get("published_parsed")
+        timestamp = item.get("published_parsed") or item.get("updated_parsed")
         if not timestamp or not item.get("link"):
             continue
         dated += 1
@@ -79,11 +78,11 @@ def parse_feed(source, data, since):
             names = os.getenv("X_ACCOUNTS") or ACCOUNTS
             if name.lower() not in {n.strip().lower() for n in names.split(",")}:
                 continue
-            yield Post(f"{ARCHIVE}{ARCHIVE_SEPARATOR}@{name}", f"https://x.com/{name}/status/{tweet_id}", date, text)
+            yield Post(f"{ARCHIVE}{SOURCE_SEPARATOR}@{name}", f"https://x.com/{name}/status/{tweet_id}", date, text)
         else:
             yield Post(source, item.link, date, text)
     if not dated:
-        raise ValueError("Nguồn cấp dữ liệu thiếu ngày hoặc liên kết")
+        raise ValueError("Nguồn tin thiếu thời điểm hoặc liên kết")
 
 
 RESET = r"\b(?:reset(?:s|ting)?|refresh(?:ed|ing)?|replenish(?:ed|ing)?)\b"
@@ -208,15 +207,15 @@ def send(subject, body, html=None):
     sender = (env.get("MAIL_FROM") or user).strip()
     if host.lower() == "smtp.126.com" or user.lower().endswith("@126.com"):
         if host.lower() != "smtp.126.com":
-            print("::warning::Hộp thư 126 không khớp SMTP_HOST; tự động dùng máy chủ SMTP TLS của NetEase 126")
+            print("::warning::SMTP_HOST không khớp với hộp thư 126; dùng máy chủ TLS của NetEase 126")
             host, port = "smtp.126.com", 465
         if not re.fullmatch(r"[^@\s]+@126\.com", user, re.I):
             raise ValueError("SMTP_USER của hộp thư 126 phải là địa chỉ email đầy đủ")
         if sender.lower() != user.lower():
-            raise ValueError("Kiểm tra MAIL_FROM và SMTP_USER có cùng địa chỉ email hay không")
+            raise ValueError("Kiểm tra MAIL_FROM và SMTP_USER: hai địa chỉ phải giống nhau")
         if not password or any(ch.isspace() for ch in password):
-            raise ValueError("SMTP_PASSWORD trống hoặc chứa khoảng trắng; kiểm tra mã xác thực ứng dụng")
-        print("Đã kiểm tra máy chủ 126, định dạng đăng nhập và địa chỉ gửi")
+            raise ValueError("SMTP_PASSWORD trống hoặc chứa khoảng trắng; kiểm tra mật khẩu ứng dụng")
+        print("Đã kiểm tra máy chủ 126, tên đăng nhập và địa chỉ người gửi")
     message = EmailMessage()
     message["Subject"] = subject
     message["From"] = sender
@@ -230,7 +229,7 @@ def send(subject, body, html=None):
         if port != 465:
             client.starttls(context=context)
         client.ehlo()
-        print("Đã kết nối SMTP TLS; bắt đầu xác thực")
+        print("Đã kết nối SMTP qua TLS; bắt đầu xác thực")
         # Some providers require separate username and password challenges.
         if "LOGIN" in client.esmtp_features.get("auth", "").upper().split():
             client.user, client.password = user, password
@@ -239,7 +238,7 @@ def send(subject, body, html=None):
             client.login(user, password, initial_response_ok=False)
         print("Xác thực SMTP thành công; đang gửi email")
         client.send_message(message)
-        print("Máy chủ SMTP đã tiếp nhận email")
+        print("Máy chủ SMTP đã chấp nhận email")
 
 
 def main():
@@ -253,9 +252,9 @@ def main():
     args = parser.parse_args()
     if args.test_mail:
         try:
-            send("[Reset Radar] Email kiểm tra", "Kênh gửi email đã kết nối. Đây là email kiểm tra.")
+            send("[Reset Radar] Email kiểm tra", "Kênh gửi email đã hoạt động. Đây là thư kiểm tra.")
         except smtplib.SMTPAuthenticationError as exc:
-            print(f"::error::Đăng nhập SMTP bị từ chối ({exc.smtp_code}); kiểm tra mã xác thực, dịch vụ SMTP và giới hạn bảo mật đăng nhập")
+            print(f"::error::SMTP từ chối đăng nhập ({exc.smtp_code}); kiểm tra mật khẩu ứng dụng, cấu hình dịch vụ và giới hạn bảo mật")
             return 1
         return 0
     now = datetime.now(UTC)
@@ -283,11 +282,11 @@ def main():
             history.extend(items)
             items = [p for p in items if p.date >= since]
             posts.extend(items)
-            print(f"{source} – {len(items)} mục trong 72 giờ qua")
+            print(f"{source}: {len(items)} bản tin trong 72 giờ qua")
         except Exception as exc:
             failures.append(source)
             code = getattr(getattr(exc, "response", None), "status_code", "")
-            print(f"::error::{source} Thu thập thất bại {type(exc).__name__} {code}")
+            print(f"::error::{source} thu thập thất bại {type(exc).__name__} {code}")
     if args.site and ARCHIVE not in failures:
         from dashboard import build
         outages = None
@@ -297,14 +296,14 @@ def main():
             outages = incidents(response.content.decode("utf8"))
         except Exception as exc:
             failures.append(STATUS)
-            print(f"::error::{STATUS} Thu thập thất bại {type(exc).__name__}")
+            print(f"::error::{STATUS} thu thập thất bại {type(exc).__name__}")
         build(history, now, failures, {**FEEDS, STATUS: HISTORY}, match, outages, launches)
     seen = json.loads(args.state.read_text("utf-8")) if args.state.exists() else {}
     pending, subject, body, html = digest(posts, seen, now, history, manual=args.briefing)
-    print(f"Thông báo mới: {len(pending)}")
+    print(f"Số cảnh báo mới: {len(pending)}")
     if args.briefing:
         if not pending:
-            print("Không có thông tin để gửi lại")
+            print("Không có bản tin để gửi lại")
             return 1
         send(subject, body, html)
     elif not args.send:

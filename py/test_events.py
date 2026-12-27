@@ -24,8 +24,8 @@ class EventTests(unittest.TestCase):
 
     def test_holiday_offset(self):
         times = {name: t for t, name, _ in holidays(NOW, NOW)}
-        self.assertEqual(times["Lễ Tạ ơn Hoa Kỳ"].day, 26)
-        self.assertEqual(times["Lễ Lao động Hoa Kỳ"].hour, 7)
+        self.assertEqual(times["Lễ Tạ ơn (Mỹ)"].day, 26)
+        self.assertEqual(times["Lễ Lao động (Mỹ)"].hour, 7)
         self.assertEqual(times["Giáng sinh"].hour, 8)
 
     def test_only_release_titles(self):

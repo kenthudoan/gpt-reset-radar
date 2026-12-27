@@ -3,12 +3,12 @@ import json
 import re
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
-from localization import NEWS, STATUS_HISTORY
 
 UTC = timezone.utc
 DAY = timedelta(days=1)
 HISTORY = "https://status.openai.com/history"
-STATUS = STATUS_HISTORY
+from localization import STATUS, NEWS
+
 
 
 def parse_time(value):
@@ -23,7 +23,7 @@ def incidents(html):
                r'.{0,250}?"status_summaries":(\[.*?\]),"type":"incident"')
     records = re.findall(pattern, text)
     if not records or len(records) != text.count('"type":"incident"'):
-        raise ValueError("Cấu trúc lịch sử sự cố đã thay đổi")
+        raise ValueError("Cấu trúc trang lịch sử sự cố đã thay đổi")
     events = {}
     for key, title, raw in records:
         periods = [p for p in json.loads(raw) if p["worst_component_status"] in
@@ -51,9 +51,9 @@ def holidays(start, now):
     zone = ZoneInfo("America/Los_Angeles")
     for year in range(start.year - 1, now.year + 1):
         for name, month, day, weekday in [
-            ("Tết Dương lịch", 1, 1, None), ("Quốc khánh Hoa Kỳ", 7, 4, None),
-            ("Lễ Lao động Hoa Kỳ", 9, 1, 0), ("Halloween", 10, 31, None),
-            ("Lễ Tạ ơn Hoa Kỳ", 11, 22, 3), ("Giáng sinh", 12, 25, None)
+            ("Tết Dương lịch", 1, 1, None), ("Quốc khánh Mỹ", 7, 4, None),
+            ("Lễ Lao động (Mỹ)", 9, 1, 0), ("Halloween", 10, 31, None),
+            ("Lễ Tạ ơn (Mỹ)", 11, 22, 3), ("Giáng sinh", 12, 25, None)
         ]:
             t = datetime(year, month, day, tzinfo=zone)
             if weekday is not None:

@@ -1,13 +1,14 @@
 """Build a public snapshot from the same feed responses used for alerts."""
 import json
 import re
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from events import analyze_events
-from localization import VIETNAM, PLAN, DONE, ARCHIVE
+from localization import VIETNAM, ARCHIVE, PLAN, DONE
 
 DAY = timedelta(days=1)
+QUOTE_TRANSLATIONS = json.loads(Path(__file__).with_name('quotes_vi.json').read_text('utf-8'))
 
 
 def archive_plan(body):
@@ -35,8 +36,19 @@ def record(post, match):
         plan = result[0] == PLAN
     else:
         return
-    return dict(url=post.url, source=post.source, time=post.date.isoformat(),
-                quote=" ".join(excerpt.split()[:24]), plan=plan, done=done, archive=archive)
+    quote = " ".join(excerpt.split())
+    row = dict(url=post.url, source=post.source, time=post.date.isoformat(),
+               quote=" ".join(quote.split()[:24]), plan=plan, done=done, archive=archive)
+    if row["quote"] in QUOTE_TRANSLATIONS:
+        row["quoteVi"] = QUOTE_TRANSLATIONS[row["quote"]]
+    if plan:
+        # Extract the deadline before shortening the original excerpt for display.
+        from briefing import deadline
+        timing = deadline(quote, post.date)
+        if timing:
+            row["deadline"] = timing[0].isoformat()
+            row["deadlineRelation"] = timing[1]
+    return row
 
 
 def analyze(rows, now):
@@ -70,6 +82,7 @@ def build(posts, now, failures, feeds, match, outages, launches):
     from briefing import forecast, active_plan, percentage
     data["activePlan"] = active_plan(rows, now)
     data["probability"] = percentage(data["stats"], data["activePlan"])
-    data["forecastTitle"] = forecast(rows, now)[0]
+    data["forecastTitle"], data["forecastBasis"], _, _, _ = forecast(rows, now)
+    data["timezone"] = "Asia/Ho_Chi_Minh"
     data["events"] = analyze_events(rows, now, outages, launches)
     (Path(__file__).resolve().parents[1] / "site/data.js").write_text("window.snapshot=" + json.dumps(data, ensure_ascii=False) + ";\n", "utf8")

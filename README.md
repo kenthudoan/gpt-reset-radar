@@ -1,90 +1,113 @@
-# Reset Radar · Theo dõi đặt lại hạn mức GPT
+# Reset Radar VN · Theo dõi hạn mức GPT & Codex
 
-[Trang theo dõi](https://kenthudoan.github.io/gpt-reset-radar/) · [Tác vụ thu thập](https://github.com/kenthudoan/gpt-reset-radar/actions/workflows/monitor.yml) · [Dự án gốc](https://github.com/Visuals-AI/gpt-reset-radar)
+[Dashboard tiếng Việt](https://kenthudoan.github.io/gpt-reset-radar/) · [GitHub Actions](https://github.com/kenthudoan/gpt-reset-radar/actions/workflows/monitor.yml) · [Dự án gốc Visuals-AI](https://github.com/Visuals-AI/gpt-reset-radar)
 
-Reset Radar kiểm tra thông báo công khai về việc đặt lại hạn mức ChatGPT và Codex mỗi 3 giờ. Bạn có thể xem thời điểm dự kiến tiếp theo, tra cứu bài đăng theo lịch và đối chiếu tỷ lệ có ghi nhận đặt lại hạn mức trong 24 giờ sau sự cố dịch vụ, ngày lễ lớn hoặc ra mắt mô hình.
+Reset Radar thu thập thông báo reset công khai của ChatGPT và Codex mỗi 3 giờ. Bạn có thể xem mốc reset dự kiến, lịch sử, xu hướng và tỷ lệ ghi nhận reset sau sự cố, ngày lễ hoặc đợt phát hành model.
 
-Trang web không yêu cầu đăng nhập. Khi tự triển khai, bạn có thể nhận thông báo qua SMTP. Dự án không đọc mức sử dụng cá nhân, thao tác tài khoản hay đổi lượt đặt lại hạn mức.
+**Đây là công cụ theo dõi thông tin công khai, không phải công cụ reset quota.** Không cần tài khoản OpenAI, API key, token Codex hay mật khẩu ChatGPT. Hệ thống không đọc mức sử dụng cá nhân, không thao tác tài khoản và không đổi lượt reset tích lũy.
 
-Giao diện, email và nhật ký thu thập dùng tiếng Việt. **Mọi thời điểm hiển thị và ngày thống kê dùng giờ Việt Nam (UTC+7)**; dữ liệu nguồn vẫn giữ thời điểm tuyệt đối ban đầu. Tên bài đăng/sự cố và trích dẫn tiếng Anh từ nguồn được giữ nguyên để đối chiếu, không phải bản dịch tự động.
+## Phiên bản Việt Nam
 
-## Cách đọc dữ liệu
+- Dashboard, lịch, biểu đồ, hộp thoại, cảnh báo, email HTML và văn bản thuần, log vận hành và tài liệu bằng tiếng Việt.
+- Giờ Việt Nam (ICT/UTC+7), ngày DD/MM/YYYY, giờ 24 tiếng. Mốc UTC trong dữ liệu và liên kết nguồn được bảo toàn.
+- Trích dẫn tiếng Anh giữ nguyên để kiểm chứng. Các trích đoạn lịch sử có diễn giải tiếng Việt được tra theo nội dung gốc; tin mới chưa có bản dịch sẽ hiển thị trích dẫn gốc, không bịa nội dung.
+- Mốc dự kiến chỉ được tự động quy đổi khi bài đăng có thời điểm tương đối, giờ và múi giờ rõ ràng (PT, PST, PDT hoặc UTC). Thời hạn được trích xuất trước khi rút gọn nội dung hiển thị.
+- Dashboard đánh dấu dữ liệu có thể cũ sau 6 giờ và không trình bày thời hạn đã qua như một dự báo mới.
 
-- **Tỷ lệ đặt lại tham khảo:** khi thông báo trước mới nhất còn hiệu lực và chưa đủ 24 giờ từ lúc đăng, hiển thị tỷ lệ thông báo lịch sử có ghi nhận hoàn tất trong 24 giờ. Cần tối thiểu 5 thông báo đã quan sát đủ 24 giờ. Nếu không, hiển thị tỷ lệ ngày có ghi nhận hoàn tất trong tối đa 60 ngày trọn vẹn gần nhất theo giờ Việt Nam, tối thiểu 14 ngày.
-- **Xu hướng đặt lại:** mỗi điểm là số ngày có ghi nhận hoàn tất trong 7 ngày tính đến ngày đó. Một ngày có nhiều lần đặt lại vẫn chỉ tính một ngày. Hiển thị tối đa 90 ngày; dùng thanh trượt hoặc phím mũi tên để xem.
-- **Lịch đặt lại hạn mức:** chọn ngày có dấu để lọc bảng tin theo thời điểm đăng. Một bài đăng có thể xác nhận đợt trước đồng thời thông báo đợt sau.
-- **Thống kê sự kiện:** chọn Xem chi tiết để đối chiếu thời điểm, nguồn và ghi nhận hoàn tất đầu tiên. Mỗi sự kiện tối đa một lần có ghi nhận. Sự kiện chưa đủ 24 giờ không tính vào mẫu số; dưới 10 mẫu được ghi là ít mẫu.
-- **Nguồn dữ liệu:** xem kết quả thu thập từng kênh. Nút tải lại chỉ tải bản dữ liệu đã xuất bản, không thu thập trực tiếp. Muốn thu thập thủ công, chạy workflow trong Actions.
+## Đọc số liệu đúng cách
 
-| Sự kiện | Mốc bắt đầu |
+| Chỉ số | Cách tính |
 | --- | --- |
-| Sự cố dịch vụ | Mốc suy giảm hiệu năng hoặc gián đoạn đầu tiên trong [lịch sử sự cố OpenAI](https://status.openai.com/history). Bao gồm mọi dịch vụ; loại trùng theo ID. |
-| Ngày lễ lớn | 00:00 giờ địa phương Los Angeles: Tết Dương lịch, Quốc khánh Hoa Kỳ, Lễ Lao động Hoa Kỳ, Halloween, Lễ Tạ ơn Hoa Kỳ và Giáng sinh. |
-| Ra mắt phiên bản lớn | Thời điểm đăng [tin tức OpenAI](https://openai.com/news/rss.xml). Khớp tiêu đề tiếng Anh Introducing GPT kèm số phiên bản hoặc thông báo ra mắt thế hệ GPT mới, kể cả biến thể. |
+| Tỷ lệ theo thông báo | Khi bản tin mới nhất có thông báo còn hiệu lực và chưa đủ 24 giờ, lấy tỷ lệ các thông báo lịch sử đã theo dõi đủ 24 giờ có bản tin hoàn tất trong 24 giờ sau đó. Cần ít nhất 5 thông báo. |
+| Tần suất theo ngày | Khi không có thông báo còn hiệu lực, tính số ngày có tin reset hoàn tất chia cho tối đa 60 ngày trọn vẹn gần nhất theo UTC+7. Cần ít nhất 14 ngày. |
+| Xu hướng | Số ngày có tin hoàn tất trong cửa sổ 7 ngày tính đến mỗi mốc, hiển thị tối đa 90 ngày. Nhiều lần reset trong cùng ngày chỉ tính một ngày. |
+| Lịch reset | Phân nhóm theo ngày đăng tại Việt Nam. Một bản tin có thể xác nhận đợt trước đồng thời thông báo đợt tiếp theo. |
+| Sự kiện | Mỗi sự kiện đã qua đủ 24 giờ được tính một lần nếu có tin hoàn tất sau sự kiện và trong vòng 24 giờ. Dưới 10 mẫu được đánh dấu là mẫu nhỏ. |
 
-Thống kê dựa trên ghi nhận Codex do [Retro AI Tracker](https://retroaitracker.com/resets/rss.xml) dẫn lại, không tính lượt đặt lại có thể tích lũy để đổi sau. Chỉ tính sự kiện trong phạm vi lưu trữ. Các khoảng thời gian có thể chồng lấp và một thông báo hoàn tất có thể tương ứng nhiều sự kiện; không cộng các tỷ lệ với nhau. Bài đăng có thể chậm hoặc thiếu. Tỷ lệ lịch sử không chứng minh nhân quả và không bảo đảm tài khoản cá nhân được đặt lại hạn mức. Tham khảo [hướng dẫn đặt lại hạn mức Codex của OpenAI](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex).
-
-## Tự triển khai
-
-1. Fork kho mã và bật GitHub Actions. Trong **Settings → Pages → Build and deployment**, chọn **GitHub Actions**.
-2. Nhánh mặc định là `master`. Nếu đổi nhánh, đồng bộ điều kiện push trong [workflow](.github/workflows/monitor.yml). Hai ảnh QR trong `site/` thuộc tác giả gốc; chỉ thay khi có mã ủng hộ hợp lệ của bạn. Kiểm tra URL Pages thực tế trong Settings nếu triển khai ở kho khác.
-3. Vào **Actions → Theo dõi đặt lại hạn mức GPT → Run workflow**, chọn `send`. Nếu chưa cấu hình email, tác vụ chỉ thu thập và xuất bản web. Chỉ xuất bản thư mục `site/`; không lưu khóa hoặc dữ liệu riêng tư ở đó.
-
-Workflow chạy lúc 00:17, 03:17, 06:17, 09:17, 12:17, 15:17, 18:17, 21:17 theo giờ Việt Nam; có thể chậm do hàng đợi. Mỗi lần tự động và lần chạy thủ công `send` sẽ thử xuất bản dữ liệu mới. Push lên `master` cập nhật web nhưng không gửi email.
-
-| Chế độ | Chức năng |
+| Nhóm sự kiện | Mốc bắt đầu |
 | --- | --- |
-| preview | Xem trước các thông báo khớp trong 72 giờ gần nhất; không gửi email, không xuất bản. |
-| test-mail | Chỉ gửi một email kiểm tra. |
-| send | Thu thập, xuất bản và gửi email nếu đã cấu hình và có thông báo mới. |
-| briefing | Gửi lại bản tin 72 giờ gần nhất, bỏ qua lịch sử gửi và không thay đổi trạng thái loại trùng tự động. |
+| Sự cố dịch vụ | Thời điểm giảm hiệu năng hoặc gián đoạn đầu tiên trong [lịch sử trạng thái OpenAI](https://status.openai.com/history), loại trùng theo ID. |
+| Ngày lễ lớn | 00:00 tại Los Angeles: Tết Dương lịch, Quốc khánh Mỹ, Lễ Lao động Mỹ, Halloween, Lễ Tạ ơn Mỹ, Giáng sinh. |
+| Phát hành model | Thời điểm bài công bố trên [OpenAI News RSS](https://openai.com/news/rss.xml), theo quy tắc nhận diện tiêu đề phát hành GPT và thế hệ model mới. |
 
-**Quy tắc thông báo tự động:** thông báo trước rõ ràng không phụ thuộc ngưỡng tỷ lệ. Khi không có thông báo trước còn hiệu lực, tỷ lệ chính dùng tối đa 60 ngày trọn vẹn, tối thiểu 14 ngày. Đạt **70% (bao gồm 70%)** thì gửi cảnh báo tỷ lệ, ghi rõ chưa có thời điểm cụ thể. Thống kê sự cố, ngày lễ và ra mắt phiên bản không tự kích hoạt cảnh báo.
+Dữ liệu reset chủ yếu từ [Retro AI Tracker](https://retroaitracker.com/resets/rss.xml), dẫn lại các bài đăng Codex. Không tính lượt reset có thể tích lũy/đổi riêng. Một bản tin hoàn tất có thể tương ứng nhiều thông báo hoặc sự kiện. Không cộng các tỷ lệ, không suy diễn quan hệ nhân quả, không dùng tỷ lệ lịch sử như xác suất chắc chắn cho tài khoản cá nhân. Tham khảo [giải thích về reset Codex của OpenAI](https://help.openai.com/en/articles/20001498-how-resets-work-in-codex).
 
-Mỗi ghi nhận hoàn tất khép lại một đợt và mở đợt tiếp theo. Trong cùng một đợt, tỷ lệ dao động, thông báo sau đó và cập nhật từ nhiều nguồn không tạo thông báo tự động trùng. Chỉ lưu lịch sử sau khi SMTP tiếp nhận email; chế độ `briefing` vẫn cho phép gửi lại.
+## Triển khai trên GitHub Pages
 
-Email có HTML nền tối và bản văn bản thuần, gồm thời điểm dự kiến, tỷ lệ tham khảo, cỡ mẫu và bài đăng gốc. Chỉ tự quy đổi sang giờ Việt Nam khi nguồn có ngày tương đối, giờ và múi giờ rõ ràng (PT, PST, PDT, UTC). Khi mốc chưa rõ, hãy đối chiếu bài đăng gốc.
+1. Fork repository (nhánh mặc định `master`). Vào **Actions** và bật workflow nếu GitHub đang tắt workflow trên fork.
+2. Mở **Settings → Pages → Build and deployment**, chọn **GitHub Actions**.
+3. Vào **Actions → Theo dõi reset GPT → Run workflow**, chọn `send`. Nếu không cấu hình email, hệ thống chỉ thu thập và xuất bản Dashboard.
+4. Nếu bạn dùng fork hoặc tên miền khác, đặt biến `RADAR_SITE_URL` thành URL Dashboard của bạn để email dẫn đúng trang.
 
-## Cấu hình tùy chọn
+Chỉ thư mục `site/` được xuất bản. Không đặt token, mật khẩu hay thông tin cá nhân ở đó. Mã QR trong phần ủng hộ là của tác giả dự án gốc, không phải của bản fork Việt Nam.
 
-Vào **Settings → Secrets and variables → Actions → Secrets** để thêm Repository secrets. Không cần cấu hình nếu chỉ xem nguồn công khai. Để bật email, điền đủ bốn mục đầu.
+Lịch tự động theo giờ Việt Nam: **00:17, 03:17, 06:17, 09:17, 12:17, 15:17, 18:17, 21:17**. GitHub Actions có thể chạy trễ. Push vào `master` cập nhật trang nhưng không gửi email.
 
-| Secret | Chức năng |
+| Chế độ chạy | Công dụng |
 | --- | --- |
-| SMTP_HOST | Máy chủ gửi. Hộp thư 126 dùng smtp.126.com; nếu không khớp, hệ thống tự dùng smtp.126.com cổng 465. |
-| SMTP_USER | Tên đăng nhập SMTP, thường là địa chỉ email đầy đủ. |
-| SMTP_PASSWORD | Mã xác thực SMTP hoặc mật khẩu ứng dụng. |
-| MAIL_TO | Địa chỉ nhận email. |
-| SMTP_PORT | Mặc định 465 dùng TLS; cổng khác như 587 dùng STARTTLS. |
-| MAIL_FROM | Mặc định SMTP_USER; nếu tên đăng nhập không phải email, nhập địa chỉ gửi hợp lệ. |
+| `preview` | Xem bản tin khớp trong 72 giờ gần đây, không gửi và không xuất bản. |
+| `test-mail` | Gửi một email kiểm tra. |
+| `send` | Thu thập, xuất bản và gửi cảnh báo mới nếu email đã cấu hình. |
+| `briefing` | Gửi lại bản tin 72 giờ qua theo yêu cầu, không thay đổi trạng thái chống trùng tự động. |
 
-Mặc định theo dõi OpenAI, OpenAIDevs, ChatGPTapp, sama, thsottiaux. Có thể thêm biến `X_ACCOUNTS` trong Variables, phân cách bằng dấu phẩy, không có @. Chỉ đối chiếu tài khoản từ kho công khai, không truy vấn trực tiếp X API. Trang hiển thị trích dẫn và liên kết gốc.
+### Cấu hình email (tùy chọn)
 
-Lần gửi đầu tiên xem lại 72 giờ. Workflow sử dụng quyền `contents: write` của GITHUB_TOKEN để lưu dấu vân tay và thời điểm gửi trên nhánh `monitor-state`. Cho phép bot push lên nhánh này. Nếu SMTP thất bại, không đánh dấu đã gửi; nếu gửi thành công nhưng lưu trạng thái thất bại, lần sau có thể gửi lại.
+Vào **Settings → Secrets and variables → Actions → Secrets**. Không đưa thông tin xác thực vào source. Chỉ cần xem Dashboard thì bỏ qua bước này.
 
-## Phát triển cục bộ
+| Secret | Ý nghĩa |
+| --- | --- |
+| `SMTP_HOST` | Máy chủ SMTP, ví dụ smtp.gmail.com; với hộp thư 126 dùng smtp.126.com. |
+| `SMTP_USER` | Địa chỉ email hoặc tên đăng nhập SMTP. |
+| `SMTP_PASSWORD` | Mật khẩu ứng dụng/mã cấp quyền SMTP. |
+| `MAIL_TO` | Địa chỉ nhận thông báo. |
+| `SMTP_PORT` | Mặc định 465 (TLS); các cổng khác như 587 dùng STARTTLS. |
+| `MAIL_FROM` | Tùy chọn; mặc định dùng SMTP_USER, cần là địa chỉ hợp lệ. |
 
-Dùng Python 3.10 trở lên, chạy tại thư mục gốc. Web là HTML, CSS và JavaScript tĩnh, không cần công cụ build frontend.
+Cần đủ bốn giá trị đầu để gửi email. Nếu hộp thư 126 không khớp SMTP_HOST, công cụ dùng máy chủ TLS 126 như thiết kế gốc. Với Gmail, sử dụng mật khẩu ứng dụng nếu tài khoản hỗ trợ; không dùng mật khẩu ChatGPT.
+
+Các biến tùy chọn trong **Variables**:
+
+- `X_ACCOUNTS`: danh sách tên tài khoản công khai, phân tách dấu phẩy, không kèm @. Mặc định OpenAI, OpenAIDevs, ChatGPTapp, sama, thsottiaux.
+- `RADAR_SITE_URL`: đường dẫn Dashboard dành cho email, mặc định trỏ đến fork Việt Nam.
+
+### Quy tắc cảnh báo
+
+Thông báo rõ ràng không phụ thuộc ngưỡng thống kê. Nếu không có thông báo còn hiệu lực, chỉ cảnh báo theo tần suất lịch sử khi số hiển thị đạt từ 70% và đủ mẫu. Tỷ lệ của từng nhóm sự kiện không tự kích hoạt email.
+
+Một đợt reset hoàn tất sẽ mở đợt theo dõi tiếp theo. Trạng thái chống gửi trùng lưu ở nhánh `monitor-state` (dấu vân tay thông báo và thời điểm gửi) thông qua `GITHUB_TOKEN`. Chỉ lưu sau khi máy chủ SMTP chấp nhận email; không xem chấp nhận SMTP là bảo đảm người nhận đã đọc. Nếu gửi thành công nhưng lưu trạng thái thất bại, lần chạy sau có thể gửi trùng. Lần đầu xem lại 72 giờ gần nhất. Không gửi email trên sự kiện push.
+
+## Chạy và kiểm thử cục bộ
+
+Python 3.10 trở lên; Node.js chỉ cần cho kiểm thử Dashboard. Trang web tĩnh không cần bundler.
 
 ```powershell
 python -m pip install -r py/requirements.txt
 python -m unittest discover -s py -v
+node --check site/app.js
+node tests/dashboard.test.cjs
 python -X utf8 py/monitor.py --site
 python -m http.server 8000 --bind 127.0.0.1 --directory site
 ```
 
-Mở [bảng tin cục bộ](http://127.0.0.1:8000/). Để xem trước email, chạy `python -X utf8 py/monitor.py`. Đặt biến môi trường trước khi dùng `--test-mail` hoặc `--send`; chương trình không tự đọc .env. Lịch sử loại trùng cục bộ nằm tại `.state/sent.json`.
+Mở http://127.0.0.1:8000/. Để xem trước email, chạy `python -X utf8 py/monitor.py`; các chế độ `--send`, `--briefing`, `--test-mail` cần biến môi trường SMTP. Chương trình không tự đọc .env. Trạng thái gửi cục bộ ở `.state/sent.json`.
 
-| Đường dẫn | Nội dung |
+| Đường dẫn | Chức năng |
 | --- | --- |
-| [py/](py/) | Thu thập, nhận diện, thống kê, email, thiết lập ngôn ngữ/múi giờ, kiểm thử và phụ thuộc Python. |
-| [site/](site/) | Bảng tin, biểu đồ, ảnh QR ủng hộ tác giả gốc và dữ liệu data.js. |
-| [.github/workflows/monitor.yml](.github/workflows/monitor.yml) | Lịch chạy, kiểm thử, gửi email và triển khai Pages. |
+| `py/monitor.py` | Thu thập RSS/Atom, nhận diện thông báo tiếng Anh, gửi email, chống trùng. |
+| `py/dashboard.py` | Tạo snapshot, tính tỷ lệ theo ngày/24 giờ, giữ dữ liệu nguồn. |
+| `py/events.py` | Thống kê sự cố, ngày lễ và phát hành model. |
+| `py/briefing.py` | Dự báo có căn cứ, email HTML/văn bản. |
+| `py/localization.py`, `py/quotes_vi.json` | Múi giờ, định dạng và diễn giải tiếng Việt được đối chiếu với trích dẫn. |
+| `py/test_*.py`, `tests/dashboard.test.cjs` | Kiểm thử Python và smoke test Dashboard không cần mạng. |
+| `site/` | Dashboard tĩnh, snapshot, biểu đồ, ảnh mã QR của tác giả. |
+| `.github/workflows/monitor.yml` | Lịch thu thập, kiểm thử, gửi thông báo và xuất bản Pages. |
 
-### Giới hạn dữ liệu
+## Nguồn dữ liệu và giới hạn
 
-Ngoài các nguồn trên, hệ thống kiểm tra [thông báo nhà phát triển](https://community.openai.com/c/announcements/6.rss), [nhật ký cập nhật](https://developers.openai.com/codex/changelog/rss.xml) và [trạng thái dịch vụ](https://status.openai.com/history.atom). Bộ lọc vẫn nhận diện nguyên văn tiếng Anh. Sự cố, ngày lễ hoặc ra mắt phiên bản đơn thuần không kích hoạt cảnh báo đặt lại. Thông báo dạng ảnh, hàm ý hoặc chỉ xuất hiện trong nội dung bài có thể bị bỏ sót.
+Ngoài Retro AI Tracker, hệ thống đọc [thông báo nhà phát triển](https://community.openai.com/c/announcements/6.rss), [Codex Changelog](https://developers.openai.com/codex/changelog/rss.xml), [OpenAI News](https://openai.com/news/rss.xml) và [OpenAI Status Atom](https://status.openai.com/history.atom). Không gọi X API trực tiếp. Bộ nhận diện xử lý nội dung tiếng Anh; thông báo chỉ nằm trong ảnh, diễn đạt gián tiếp hoặc bị nguồn lưu trữ bỏ sót có thể không được phát hiện. Tên sự kiện và trích dẫn nguồn ngoài được giữ nguyên để kiểm chứng. Kho lưu trữ và bản tin phát hành xem lại tối đa 180 ngày tùy độ dài nguồn RSS. Khi kho lưu trữ reset lỗi, giữ trang đã xuất bản trước đó. Nút tải lại trang chỉ đọc snapshot đã xuất bản, không chạy tác vụ thu thập.
 
-Web được tạo lại từ nguồn hiện có sau mỗi lần thu thập. Kho lịch sử đặt lại và thông báo ra mắt được xem lại tối đa 180 ngày, tùy độ dài nguồn. Khi nguồn gặp lỗi, xem nhật ký Actions. Khi kho đặt lại không khả dụng, giữ trang đã xuất bản gần nhất.
+Snapshot được lưu kèm source là dữ liệu lịch sử, không phải thông tin thời gian thực. Kiểm tra thời điểm cập nhật. Các mốc reset diện rộng không đảm bảo áp dụng cho mọi gói, model và tài khoản.
 
-Dự án gốc: [Visuals-AI/gpt-reset-radar](https://github.com/Visuals-AI/gpt-reset-radar). [Ảnh giao diện gốc (tiếng Trung)](docs/dashboard.png) chỉ mang tính minh họa lịch sử.
+## Ghi công
+
+Dự án gốc: [Visuals-AI/gpt-reset-radar](https://github.com/Visuals-AI/gpt-reset-radar). Bản fork Việt hóa giữ nguyên cơ chế nhận diện, nguồn dẫn và ghi công. Ảnh minh họa trong `docs/dashboard.png` là ảnh lịch sử của phiên bản gốc, không đại diện giao diện tiếng Việt hiện tại. Repo gốc không có tệp LICENSE tại baseline đã fork; bản này không tự thêm hoặc tuyên bố giấy phép mới.
