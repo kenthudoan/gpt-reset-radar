@@ -1,10 +1,11 @@
 """Build a public snapshot from the same feed responses used for alerts."""
 import json
 import re
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timedelta
 from pathlib import Path
 
 from events import analyze_events
+from localization import VIETNAM, PLAN, DONE, ARCHIVE
 
 DAY = timedelta(days=1)
 
@@ -19,7 +20,7 @@ def archive_plan(body):
 def record(post, match):
     if not post.url.startswith("https://"):
         return
-    archive = post.source.startswith("Retro AI Tracker")
+    archive = post.source.startswith(ARCHIVE)
     result = match(post)
     if archive:
         body = post.text.split("\n", 1)[-1].strip()
@@ -30,8 +31,8 @@ def record(post, match):
             return
     elif result:
         excerpt = result[1]
-        done = result[0] == "已宣布重置"
-        plan = result[0] == "重置预告"
+        done = result[0] == DONE
+        plan = result[0] == PLAN
     else:
         return
     return dict(url=post.url, source=post.source, time=post.date.isoformat(),
@@ -45,7 +46,7 @@ def analyze(rows, now):
     plans = {t for r, t in dates if r["plan"] and t <= now - DAY}
     hits = sum(any(t < end <= t + DAY for end in finishes) for t in plans)
     # Exclude the first (possibly incomplete) day and today.
-    zone = timezone(timedelta(hours=8))
+    zone = VIETNAM
     today = now.astimezone(zone).date()
     start = max(today - 60 * DAY, min((t.astimezone(zone).date() + DAY for _, t in dates), default=today))
     days = {t.astimezone(zone).date() for t in finishes}

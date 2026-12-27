@@ -1,0 +1,29 @@
+name: Kiểm thử bản địa hóa
+
+on:
+  pull_request:
+    branches: [master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Kiểm thử Python
+        run: |
+          python -m pip install -r py/requirements.txt
+          python -m unittest discover -s py -v
+      - name: Kiểm tra cú pháp JavaScript
+        run: |
+          node --check site/app.js
+          node --check site/data.js

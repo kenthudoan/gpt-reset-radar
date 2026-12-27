@@ -1,7 +1,7 @@
 @charset "utf-8";
 :root{color-scheme:dark;--blue:#63e8ff;--ink:#ebf5ff;--line:#21364e;--green:#61edb8;--muted:#9dafc7;--panel:#0e192b;--mono:Consolas,"SFMono-Regular",monospace}
 *{box-sizing:border-box}
-body{margin:0;color:var(--ink);font:14px/1.6 "Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(ellipse at 70% 0,#102843,transparent 700px),#070e1b}
+body{margin:0;color:var(--ink);font:14px/1.6 "Segoe UI","Segoe UI",sans-serif;font-variant-numeric:tabular-nums;background:radial-gradient(ellipse at 70% 0,#102843,transparent 700px),#070e1b}
 button,a{font:inherit;color:inherit;cursor:pointer;background:none;border:0;text-decoration:none;padding:0}
 button:hover,a:hover{color:var(--blue)}
 :focus-visible{outline:3px solid var(--blue);outline-offset:2px}
@@ -122,7 +122,7 @@ dialog{max-height:80vh}
 .hero:after{content:"";position:absolute;top:0;left:5%;width:50%;height:1px;background:linear-gradient(90deg,transparent,#54d7f8,transparent)}
 .brand img,.signal i{filter:drop-shadow(0 0 7px #32dfff55)}
 #days em,.legend em{box-shadow:0 0 6px currentColor}
-.status,time,.signal p{font-family:var(--mono),"Microsoft Yahei",sans-serif}
+.status,time,.signal p{font-family:var(--mono),"Segoe UI",sans-serif}
 button,a{transition:color .18s,background-color .18s,transform .18s}
 button:enabled:active,a:active{transform:translateY(1px)}
 .track{mask-image:repeating-linear-gradient(90deg,black 0 5px,transparent 5px 7px);height:9px}
@@ -175,3 +175,12 @@ dialog h2:before{display:none}
   #readout{font-size:11px}
   .metric strong{font-size:60px}
 }
+
+/* Vietnamese labels need room to wrap; preserve the original dark theme. */
+nav,.status,.month{flex-wrap:wrap}
+#badge{max-width:100%;white-space:normal;text-align:center;line-height:1.3}
+.metric{flex-wrap:wrap}
+.trend .row,#groups .row,.events>.row{gap:8px;flex-wrap:wrap}
+.post a{white-space:nowrap}
+@media(max-width:760px){.meta{padding-right:20px}.heading{gap:8px}#method{white-space:nowrap}}
+@media(max-width:380px){header .wrap{gap:8px}nav{gap:7px}.tabs{flex-wrap:wrap}}

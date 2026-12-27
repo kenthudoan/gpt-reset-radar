@@ -22,9 +22,9 @@ class ThresholdTests(unittest.TestCase):
         pending, subject, body, html = digest([], {}, NOW, sample(14))
         self.assertEqual(len(pending), 1)
         self.assertIn("70%", subject)
-        self.assertIn("暂无明确预告", subject)
-        self.assertIn("14 天", body)
-        self.assertIn("统计来自", html)
+        self.assertIn("Chưa có thông báo trước rõ ràng", subject)
+        self.assertIn("14 ngày", body)
+        self.assertIn("Thống kê dựa trên", html)
         self.assertFalse(digest([], {}, NOW, sample(13))[0])
         self.assertFalse(digest([], {}, NOW, sample(8, 10))[0])
 
